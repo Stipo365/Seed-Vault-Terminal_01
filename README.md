@@ -8,7 +8,7 @@ You are the custodian of Botanical Custody Unit 03. The vault holds a collection
 
 But the station is not entirely reliable. Equipment malfunctions, failing sensors and environmental instability make every specimen a small exercise in survival.
 
-![Specimen scan of a flowering sunflower](screenshots/03-scan-sunflower.png)
+![Flowering sunflower specimen](./03-scan-sunflower.png)
 
 ## THE EXPERIENCE
 
@@ -56,11 +56,11 @@ Each new game selects six specimens from the pool, with two drawn from each bota
 
 | | |
 | --- | --- |
-| ![Field manual shown on first launch](screenshots/01-field-manual.png) | ![Sample vault with sealed seeds, cuttings and offsets](screenshots/02-sample-vault.png) |
+| ![Field manual shown on first launch](./01-field-manual.png) | ![Sample vault with sealed seeds, cuttings and offsets](./02-sample-vault.png) |
 | *Field manual* | *Sample vault* |
-| ![Specimen scan of a flowering aloe](screenshots/04-scan-aloe.png) | ![Data bus error scrambling the readouts](screenshots/05-data-bus-error.png) |
+| ![Flowering aloe specimen](./04-scan-aloe.png) | ![Data bus error scrambling the readouts](./05-data-bus-error.png) |
 | *Aloe in flower* | *Data bus error* |
-| ![Harvest report listing new seeds and variants](screenshots/06-harvest-report.png) | ![Specimen archive with final scan and life log](screenshots/07-specimen-archive.png) |
+| ![Harvest report listing new seeds and variants](./06-harvest-report.png) | ![Specimen archive with final scan and life log](./07-specimen-archive.png) |
 | *Harvest report* | *Specimen archive* |
 
 ## INTERFACE AND VISUAL DIRECTION
