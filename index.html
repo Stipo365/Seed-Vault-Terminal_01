@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Seed Vault Terminal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600&family=VT323&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quiet custodian of the last seeds; cold machine frame, living glow inside
+   IDEA: a chunky station terminal showing one specimen as a CRT scan
+   PICTURE: a vector plant growing out of a wireframe pod, large and central
+   COLOUR+TYPE: amber phosphor UI; green tissue, pink-white blooms, yellow growth, blue water, red alarms; VT323 + Chakra Petch
+   LAYOUT: moulded housing > bezel > CRT (meters | scan | record, log below) > hardware keys */
+:root{color-scheme:dark;--amb:#ffb000;--ad:rgba(255,176,0,.38);--af:rgba(255,176,0,.13);--g:#7dff9b;--y:#ffe45c;--p:#ffd3e8;--b:#5cc8ff;--r:#ff4b3e}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 0,#2a2620,#100f0d 70%);color:var(--amb);font:16px/1.45 'Chakra Petch',system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.unit{max-width:1180px;margin:clamp(10px,3vw,34px) auto;padding:clamp(10px,2.4vw,26px);background:linear-gradient(#47433d,#34312c 55%,#292723);border-radius:22px;box-shadow:inset 0 2px 0 rgba(255,255,255,.12),inset 0 -5px 0 rgba(0,0,0,.45),0 30px 60px rgba(0,0,0,.6)}
+.plate{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 16px;padding:0 10px 12px;color:#bdb4a3;font-size:13px}
+.plate b{color:#e8dfcc;font-weight:600}
+.bezel{background:#141311;border-radius:18px;padding:clamp(6px,1.6vw,18px);box-shadow:inset 0 6px 18px rgba(0,0,0,.85),0 1px 0 rgba(255,255,255,.08)}
+.crt{position:relative;overflow:hidden;border-radius:16px/20px;padding:12px clamp(10px,1.6vw,18px);background:radial-gradient(ellipse at 50% 45%,#1c1104,#0a0602 78%);font-family:'VT323',monospace;font-size:19px;line-height:1.15;text-shadow:0 0 6px rgba(255,176,0,.55);transition:filter .4s}
+.crt::after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(transparent 0 2px,rgba(0,0,0,.26) 2px 3px),radial-gradient(ellipse at 50% 50%,transparent 60%,rgba(0,0,0,.55));animation:fl 6s infinite}
+.crt::before{content:'';position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 50%,rgba(255,211,232,.28),transparent 60%);z-index:2}
+.crt.bl::before{animation:bl 2.4s}
+.crt.dim{filter:brightness(.5) saturate(.7)}
+.crt.cor{animation:jit .18s steps(2) infinite}
+@keyframes fl{0%,100%{opacity:1}48%{opacity:.92}50%{opacity:1}}
+@keyframes bl{0%{opacity:0}25%{opacity:1}100%{opacity:0}}
+@keyframes jit{50%{transform:translateX(2px)}}
+.hd{display:flex;justify-content:space-between;flex-wrap:wrap;gap:2px 16px;padding-bottom:6px;border-bottom:1px dashed var(--ad);margin-bottom:10px}
+.c-g{color:var(--g);text-shadow:0 0 6px rgba(125,255,155,.55)}.c-y{color:var(--y);text-shadow:0 0 6px rgba(255,228,92,.5)}
+.c-p{color:var(--p);text-shadow:0 0 8px rgba(255,211,232,.6)}.c-b{color:var(--b);text-shadow:0 0 6px rgba(92,200,255,.55)}
+.c-r{color:var(--r);text-shadow:0 0 6px rgba(255,75,62,.6)}
+</style>
+<div class="unit">
+  <div class="plate"><span><b>Botanical custody unit 03</b> · Seed archive terminal</span><span>Pod 01 · Hydroponic bay</span></div>
+  <div class="bezel"><div class="crt" id="crt">
+    <div class="hd"><span id="h1">BCU-03 // SPECIMEN SCAN</span><span id="h2">CYCLE 001 · 00:00</span><span id="h3">NOMINAL</span></div>
+
+<style>
+.scanv{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) minmax(0,240px);gap:14px}
+.fig{position:relative;min-height:400px}.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+.m{margin-bottom:12px}.m .t{display:flex;justify-content:space-between;gap:8px}
+.bar{position:relative;height:14px;border:1px solid var(--ad);margin-top:3px}
+.band{position:absolute;top:0;bottom:0;background:var(--af);border-inline:1px dashed var(--ad)}
+.fill{position:absolute;left:0;top:4px;bottom:4px;background:var(--amb);box-shadow:0 0 6px var(--amb);transition:width .25s}
+#m-water .fill{background:var(--b);box-shadow:0 0 6px var(--b)}#m-light .fill{background:var(--y);box-shadow:0 0 6px var(--y)}
+.m.bad .t{color:var(--r);text-shadow:0 0 6px rgba(255,75,62,.6)}.m.bad .fill{background:var(--r);box-shadow:0 0 6px var(--r)}
+.note{opacity:.7;font-size:17px;margin-top:14px}
+.rec .big{font-size:30px;line-height:1}.rec hr,.vd hr,#ad hr{border:0;border-top:1px dashed var(--ad);margin:8px 0}
+.kv{display:flex;justify-content:space-between;gap:8px}.rd{overflow-wrap:anywhere}
+.logw{position:relative;border-top:1px dashed var(--ad);margin-top:10px;padding-top:6px}
+.log{height:calc(6 * 1.15em + 4px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--ad) transparent}
+.log::-webkit-scrollbar,.lst::-webkit-scrollbar{width:6px}.log::-webkit-scrollbar-thumb,.lst::-webkit-scrollbar-thumb{background:var(--ad)}
+.log:focus-visible{outline:1px dashed var(--amb)}
+.latest{position:absolute;right:10px;bottom:2px;min-height:34px;padding:2px 12px;font:inherit;color:#1a0f02;background:var(--amb);border:0;cursor:pointer;text-shadow:none;box-shadow:0 0 12px rgba(255,176,0,.5)}
+.log div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:860px){.scanv{grid-template-columns:minmax(0,1fr)}.fig{order:-1;min-height:330px}#mt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}#mt .note{grid-column:1/-1}}
+@media(max-width:520px){.crt{font-size:17px}.fig{min-height:300px}.log div{white-space:normal}}
+</style>
+    <section id="v-scan" class="scanv">
+      <div id="mt"></div>
+      <div class="fig"><canvas id="cv"></canvas></div>
+      <div class="rec" id="rec"></div>
+    </section>
+
+<style>
+.vv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px;min-height:400px}
+.sb{display:block;width:100%;min-height:44px;margin-bottom:6px;padding:6px 10px;text-align:left;font:inherit;color:inherit;text-shadow:inherit;background:transparent;border:1px solid var(--ad);cursor:pointer}
+.sb:hover{background:var(--af)}.sb.on{background:var(--amb);color:#1a0f02;text-shadow:none}
+.sb:focus-visible,.k:focus-visible{outline:2px solid var(--amb);outline-offset:2px}
+.sb:disabled{opacity:.45;cursor:not-allowed}
+.vbar{height:8px;border:1px solid currentColor;margin-top:4px}.vbar i{display:block;height:100%;background:currentColor}
+.vd .big,#ad .big{font-size:30px;line-height:1}.go{display:inline-block;width:auto;margin-top:12px;padding-inline:18px}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:5px 8px 5px 0;border-bottom:1px dashed var(--ad);font-weight:400}
+@media(max-width:700px){.vv{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px dashed var(--ad)}.stack td{border:0;padding:1px 0;padding-inline-start:7em}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;opacity:.65}}
+.dlg{position:absolute;inset:0;z-index:3;display:grid;place-items:center;padding:16px;background:rgba(10,6,1,.88)}
+.box{max-width:480px;border:1px solid var(--amb);padding:18px 20px;background:#120b03;box-shadow:0 0 24px rgba(255,176,0,.2)}
+.lst{max-height:560px;overflow-y:auto;padding-right:6px;scrollbar-width:thin;scrollbar-color:var(--ad) transparent}
+.afig{position:relative;height:300px;margin:4px 0 10px;border:1px dashed var(--af)}.afig>canvas{position:absolute;inset:0;width:100%;height:100%}
+.ms{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:0 10px}.ms span:first-child{opacity:.6}
+@media(max-width:700px){.lst{max-height:260px}.afig{height:260px}}
+.m.flk .t,.m.flk .fill{animation:flk 2.6s infinite}@keyframes flk{0%,100%{opacity:1}41%{opacity:1}43%{opacity:.55}45%{opacity:1}77%{opacity:.8}78%{opacity:1}}
+.tag{font-size:15px;padding:0 5px;background:var(--y);color:#1a0f02;text-shadow:none}.tag.r{background:var(--r)}
+.dlg{display:flex!important;align-items:center;justify-content:center}.dlg[hidden]{display:none!important}.box{display:flex;flex-direction:column;max-height:100%;min-height:0}#dm{overflow-y:auto;min-height:0;padding-right:8px;scrollbar-width:thin;scrollbar-color:var(--ad) transparent}#dm::-webkit-scrollbar{width:6px}#dm::-webkit-scrollbar-thumb{background:var(--ad)}
+.man p{margin:0 0 10px}.man .ms{grid-template-columns:7em minmax(0,1fr)}
+.box .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.box .sb{width:auto;margin:0}
+</style>
+    <section id="v-vault" class="vv" hidden><div id="vl" class="lst"></div><div class="vd" id="vd"></div></section>
+    <section id="v-arch" class="vv" hidden><div id="al" class="lst"></div><div id="ad"><div id="adh"></div><div class="afig"><canvas id="acv"></canvas></div><div id="ads"></div></div></section>
+    <div class="logw"><div class="log" id="log" tabindex="0" aria-label="System log, scrollable"></div><button class="latest" id="latest" hidden>LATEST ▼</button></div>
+    <div class="dlg" id="dlg" hidden><div class="box"><div id="dm"></div><div class="row" id="db"></div></div></div>
+  </div></div>
+
+<style>
+.keys{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 26px;margin-top:20px}
+.grp>span{display:block;font-size:13px;color:#a9a090;margin:0 0 6px 2px}.grp .row{display:flex;gap:8px;flex-wrap:wrap}
+.k{position:relative;min-height:50px;min-width:70px;padding:7px 12px 6px;font:600 14px/1.1 'Chakra Petch',sans-serif;color:#29251f;background:linear-gradient(#ebe4d4,#c8bfab);border:0;border-radius:6px;box-shadow:0 4px 0 #857d6c,0 7px 12px rgba(0,0,0,.45);cursor:pointer;text-align:left}
+.k small{display:block;font-size:11px;font-weight:500;opacity:.55;margin-top:3px}
+.k:active{transform:translateY(3px);box-shadow:0 1px 0 #857d6c,0 3px 6px rgba(0,0,0,.4)}
+.k:disabled{opacity:.42;cursor:not-allowed;transform:none}
+.k.led::after{content:'';position:absolute;top:7px;right:7px;width:7px;height:7px;border-radius:50%;background:#6b5c40}
+.k.led.on::after{background:var(--amb);box-shadow:0 0 8px var(--amb)}
+.k.hot{animation:hot 1.5s infinite}@keyframes hot{50%{box-shadow:0 4px 0 #857d6c,0 0 18px rgba(255,176,0,.75)}}
+.k.dial{display:flex;align-items:center;gap:10px;padding-left:8px}
+.knob{flex:none;position:relative;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#6a645a,#2b2824 70%);box-shadow:0 2px 3px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.2);transform:rotate(var(--r,0deg));transition:transform .25s}
+.knob::after{content:'';position:absolute;left:50%;top:4px;width:3px;height:11px;margin-left:-1.5px;border-radius:2px;background:var(--amb);box-shadow:0 0 6px var(--amb)}
+@media(max-width:520px){.keys{gap:12px}.k{min-width:62px;padding-inline:9px}}
+</style>
+  <div class="keys">
+    <div class="grp"><span>Care</span><div class="row">
+      <button class="k" data-a="water">Water<small>W</small></button>
+      <button class="k dial" data-a="drip" id="k-drip"><i class="knob"></i><span>Drip<small>Off · I</small></span></button>
+      <button class="k" data-a="feed">Feed<small>F</small></button>
+      <button class="k" data-a="flush">Flush<small>X</small></button></div></div>
+    <div class="grp"><span>Environment</span><div class="row">
+      <button class="k dial" data-a="lights" id="k-lights"><i class="knob"></i><span>Light<small>Medium · L</small></span></button>
+      <button class="k dial" data-a="vent" id="k-vent"><i class="knob"></i><span>Vent<small>Partly open · V</small></span></button>
+      <button class="k dial" data-a="drain" id="k-dr"><i class="knob"></i><span>Drainage<small>Balanced · R</small></span></button></div></div>
+    <div class="grp"><span>Lifecycle</span><div class="row">
+      <button class="k" data-a="poll" id="k-poll">Pollinate<small>B</small></button>
+      <button class="k" data-a="harvest" id="k-harvest">Harvest<small>H</small></button>
+      <button class="k" data-a="detach" id="k-detach">Detach<small>D</small></button>
+      <button class="k" data-a="cut" id="k-cut">Cutting<small>C</small></button>
+      <button class="k" data-a="purge" id="k-purge">Purge<small>P</small></button></div></div>
+    <div class="grp"><span>Terminal</span><div class="row">
+      <button class="k led" data-t="scan" id="t-scan">Scan<small>1</small></button>
+      <button class="k led" data-t="vault" id="t-vault">Vault<small>2</small></button>
+      <button class="k led" data-t="arch" id="t-arch">Archive<small>3</small></button>
+      <button class="k" data-a="cal" id="k-cal">Recalibrate<small>K</small></button>
+      <button class="k" data-a="speed" id="k-speed">Time ×1<small>T</small></button>
+      <button class="k led" data-a="sound" id="k-sound">Sound<small>S</small></button>
+      <button class="k" data-a="manual">Manual<small>M</small></button>
+      <button class="k" data-a="restart" id="k-restart">Restart<small>New vault</small></button></div></div>
+  </div>
+</div>
+
+<script>
+
+
+
+{
+const $=s=>document.querySelector(s),TAU=Math.PI*2,cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const B={light:[45,100],temp:[18,27],contam:[0,30]},DRN=[.05,.25,.85],LCH=[0,.04,.14],DRL=['Retentive','Balanced','Fast'],VF=[.6,1,1.6],LTV=[4,40,65,92],LTH=[0,4,7,11],LTL=['Off','Low','Medium','High'],VTL=['Closed','Partly open','Open'],DRP=[0,.2,.45,.8],DPL=['Off','Low','Medium','High'],SN={water:'MOISTURE',nut:'NUTRIENT',light:'LIGHT',temp:'TEMPERATURE'};
+const POOL=[
+{o:['MONASTERY GARDEN, ARMENIA','Brewed as a tea for grief. Leaves soft as felt.'],via:72,typ:'SEED',g:{form:'herb',kind:'flower',cut:1,wat:50,nutp:42,pal:'white',hardy:1.15,lwid:1.3,lp:62}},
+{o:['FYNBOS SLOPE, CAPE PENINSULA','Seed released only after fire. The last slope burned in spring.'],via:55,typ:'SEED',g:{form:'clump',kind:'flower',wat:40,nutp:14,pal:'violet',hardy:.9,thirst:.7,lp:75}},
+{o:['FARM FIELD, FREE STATE','Grown by the hectare for oil and seed. Each head followed the sun until it grew too heavy to.'],via:80,typ:'SEED',g:{form:'sun',kind:'flower',wat:62,nutp:66,pal:'gold',hardy:1.2,thirst:1.2,spd:1.1,pet:21,lp:88}},
+{o:['KITCHEN WINDOWSILL, LISBON','Kept by one family for three generations. They sang to it on Sundays.'],via:82,typ:'CUTTING',g:{form:'rosette',kind:'succ',wat:30,nutp:34,pal:'pink',hardy:1.25,thirst:.55,spd:.9,lp:70}},
+{o:['HIGH DESERT, ATACAMA','Flowers once in a decade of rain. Patience required.'],via:55,typ:'CUTTING',g:{form:'column',kind:'succ',wat:16,nutp:20,pal:'pink',hardy:.85,thirst:.4,spd:.75,lp:88}},
+{o:['ROCKY SLOPE, KAROO','Flowered in midwinter when nothing else would. Sunbirds came from far away for it.'],via:66,typ:'CUTTING',g:{form:'aloe',kind:'succ',wat:24,nutp:28,pal:'gold',hardy:1.05,thirst:.5,spd:.85,cl:2,lp:85}},
+{o:['CLOUD FOREST, ANDEAN SLOPE','Collected by hand in a rainstorm. Smelled of pepper and wet stone.'],via:85,typ:'OFFSET',g:{form:'bamboo',kind:'foliage',wat:70,nutp:62,hardy:1.25,thirst:1.1,spd:1.1,lp:58}},
+{o:['UNKNOWN','Found loose in vault drawer 9. No record of it ever being catalogued.'],via:52,typ:'OFFSET',g:{form:'blade',kind:'foliage',cut:1,wat:24,nutp:35,hardy:.85,thirst:.5,lp:38}},
+{o:['OFFICE WINDOWSILL, NAIROBI','Passed between colleagues in yoghurt pots. Nobody remembers who brought the first one.'],via:78,typ:'OFFSET',g:{form:'spider',kind:'foliage',wat:55,nutp:45,hardy:1.2,thirst:.9,lp:42}}];
+const GRP=[[0,1,2],[3,4,5],[6,7,8]],SYL=['ar','bel','cy','da','or','phy','lu','mi','sen','tha','ver','ul','ka','ri','no','sa','te','vo'];
+const FORM={sun:'SUNFLOWER',aloe:'ALOE ROSETTE',spider:'ARCHING FOUNTAIN',herb:'BUSHY HERB',clump:'HEATH CLUMP',rosette:'ROSETTE',column:'COLUMNAR CACTUS',bamboo:'BAMBOO CLUMP',blade:'UPRIGHT BLADES'};
+const KIND={flower:'FLOWERING',succ:'SUCCULENT, FLOWERING',foliage:'NON-FLOWERING'},KEY='bcu03-v9';
+const PROP=G=>G.kind==='succ'?'CUTTINGS, RELIABLE. SEED, POOR':G.kind==='foliage'?(G.cut?'OFFSETS. LEAF CUTTINGS, POOR':'OFFSETS'):G.cut?'SEED. CUTTINGS, POOR':'SEED';
+const PAL={pink:[[255,150,200],[255,215,235]],white:[[255,240,236],[255,250,246]],violet:[[170,135,255],[215,190,255]],gold:[[255,176,64],[255,200,96]]};
+const pcol=G=>{const[a,b]=PAL[G.pal||'pink'],h=G.hue;return a.map((v,i)=>Math.round(v+(b[i]-v)*h)).join(',')};
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const pick=(r,a)=>a[Math.floor(r()*a.length)],cap=s=>s[0].toUpperCase()+s.slice(1);
+const nm=r=>cap(pick(r,SYL)+pick(r,SYL)+pick(r,['a','is','um','ia']))+' '+pick(r,SYL)+pick(r,SYL)+pick(r,['ensis','ata','ifolia','ella']);
+function genes(r,t){const g={size:.88+r()*.24,hue:r(),lwid:.9+r()*.2,lsz:.9+r()*.2,len:.92+r()*.16,br:.5+r()*.3,dep:3,ang:.35+r()*.25,curl:(r()-.5)*.5,thirst:.88+r()*.24,hardy:.9+r()*.2,spd:.9+r()*.2,
+  fl:.7+r()*.2,cl:1,hsz:1,dense:0,nleaf:16+Math.floor(r()*6),ribs:7+Math.floor(r()*3),arms:r()<.35?1:0,spine:1,band:1,stems:0,cut:0,pal:'pink',wat:60,nutp:55};
+  Object.assign(g,t);g.stems=g.stems||{clump:9+Math.floor(r()*4),bamboo:5+Math.floor(r()*3),blade:4+Math.floor(r()*3)}[g.form]||0;g.thirst*=t.thirst?.95+r()*.1:1;g.hardy*=t.hardy?.95+r()*.1:1;return g}
+const ALL=()=>true,IS=(...f)=>g=>f.includes(g.form),FLW=g=>g.kind!=='foliage';
+const MUT=[['EXTRA BRANCHING',g=>g.form==='herb'&&g.dep<5,g=>{g.dep++;g.thirst*=1.06}],
+['BROADER LEAVES',g=>IS('herb','rosette','blade','bamboo','sun','aloe','spider')(g)&&g.lwid<1.9,g=>{g.lwid*=1.3}],['NARROWER LEAVES',g=>IS('herb','rosette','blade','bamboo','sun','aloe','spider')(g)&&g.lwid>.6,g=>{g.lwid*=.75}],
+['LARGER LEAVES',g=>IS('herb','bamboo','sun','aloe','spider')(g)&&g.lsz<1.6,g=>{g.lsz*=1.25;g.thirst*=1.06}],['MORE FLOWER SPIKES',g=>g.form==='herb'&&g.fl<1,g=>{g.fl=Math.min(1,g.fl+.3)}],
+['MORE FLOWER STALKS',g=>g.form==='clump'&&g.stems<20,g=>{g.stems+=3}],['DENSER FOLIAGE',g=>g.form==='clump'&&g.dense<45,g=>{g.dense+=15}],
+['MORE LEAVES',g=>IS('rosette','aloe','spider')(g)&&g.nleaf<34,g=>{g.nleaf+=5}],['SECOND FLOWER STALK',g=>g.form==='rosette'&&g.cl<3,g=>{g.cl++}],
+['NEW ARM',g=>g.form==='column'&&g.arms<3,g=>{g.arms++;g.thirst*=1.05}],['EXTRA RIBS',g=>g.form==='column'&&g.ribs<13,g=>{g.ribs+=2}],
+['LONGER SPINES',g=>g.form==='column'&&g.spine<3,g=>{g.spine*=1.5}],['MORE FLOWERS',g=>g.form==='column'&&g.cl<4,g=>{g.cl++}],
+['EXTRA FLOWER HEAD',g=>g.form==='sun'&&g.cl<4,g=>{g.cl++;g.thirst*=1.06}],['LARGER FLOWER HEAD',g=>g.form==='sun'&&g.hsz<1.8,g=>{g.hsz*=1.2}],['MORE FLOWER ARMS',g=>g.form==='aloe'&&g.cl<5,g=>{g.cl++}],
+['EXTRA STEM',g=>IS('bamboo','blade')(g)&&g.stems<10,g=>{g.stems++}],['BOLDER BANDS',g=>g.form==='blade'&&g.band<2.5,g=>{g.band*=1.4}],
+['TALLER',g=>g.size<1.5,g=>{g.size*=1.15}],['COMPACT FORM',g=>g.size>.62,g=>{g.size*=.87}],['HARDIER',g=>g.hardy<1.5,g=>{g.hardy+=.18}],
+['MORE DELICATE',g=>g.hardy>.65,g=>{g.hardy-=.15}],['VIGOROUS GROWTH',g=>g.spd<1.5,g=>{g.spd+=.18;g.thirst*=1.08}],
+['BLOOM COLOUR SHIFT',FLW,(g,r)=>{g.pal=pick(r,['pink','white','violet','gold'].filter(p=>p!==g.pal));g.hue=r()}]];
+function mutate(G,r,n){const g={...G},lab=[];for(let i=0;i<n;i++){const ok=MUT.filter(m=>m[1](g)&&!lab.includes(m[0]));if(!ok.length)break;const m=pick(r,ok);m[2](g,r);lab.push(m[0])}g.thirst=cl(g.thirst,.3,1.9);return[g,lab]}
+function drift(G,r){const g={...G},d=()=>(r()+r()-1)*.06;g.hue=cl(g.hue+d()*2,0,1);g.curl=cl(g.curl+d(),-.4,.4);g.thirst=cl(g.thirst*(1+d()),.3,1.9);g.hardy=cl(g.hardy+d(),.6,1.6);g.size=cl(g.size*(1+d()),.6,1.6);return g}
+function shuf(a,r){for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function fresh(){const r=rng(Date.now()%1e9),sel=shuf(GRP.flatMap(gp=>shuf([...gp],r).slice(0,2)),r);
+  return{v:8,k9:1,t:0,next:417,lt:2,vt:1,drip:0,dr:1,temp:21,light:60,water:60,nut:62,contam:0,ev:null,speed:1,sound:false,pod:null,arch:[],log:[],
+  vault:sel.map((k,i)=>{const P=POOL[k];return{id:'SPC-0'+(411+i),name:nm(r),gen:1,typ:P.typ,via:P.via,genes:genes(r,P.g),rs:Math.floor(r()*1e9),o:'ORIGIN: '+P.o[0]+'. '+P.o[1].toUpperCase(),rev:.2,par:null}})}}
+let S,isNew=false;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||S.v!==8||S.k9!==1){S=fresh();isNew=true}else S.log.forEach(l=>l.b=0);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S,(k,v)=>k==='P'?undefined:v))}catch(e){}};
+const cyc=()=>Math.floor(S.t/120)+1,pad=(n,l=3)=>String(n).padStart(l,'0');
+const rec=s=>s.o+(s.par?(s.typ==='SEED'?` // LINE F${s.gen}, BRED IN BAY 03 FROM ${s.par}.`:` // CLONE OF ${s.par}.`):'');
+function red(s,f,salt){let o='';for(let i=0;i<s.length;i++){const c=s[i];if(' .,:/'.includes(c)){o+=c;continue}const h=(Math.imul(i+1,2654435761)^Math.imul(salt,40503))>>>0;o+=(h%1000)/1000<f?c:'█'}return o}
+const num=id=>parseInt(id.slice(4),10);
+const ms=x=>{const p=S.pod;if(!p)return;(p.ms=p.ms||[]).push({c:cyc(),x});if(p.ms.length>34)p.ms.splice(1,1)};
+function bands(G,g=0){const w=16*G.hardy,n=20*G.hardy,lw=20*G.hardy,lp=G.lp??65,sh=G.kind!=='foliage'?(G.nutp<30?3:9)*cl((g-.72)/.1,0,1):0;return{water:[cl(G.wat-w,0,100),cl(G.wat+w,0,100)],nut:[cl(G.nutp+sh-n,0,100),cl(G.nutp+sh+n,0,100)],light:[cl(lp-lw,0,100),cl(lp+lw,0,100)],temp:B.temp}}
+const mo=v=>v<35?'DRY':v<62?'MODERATE':'WET',nu=v=>v<30?'LEAN':v<56?'MODERATE':'RICH',li=v=>v<50?'LOW':v<72?'MEDIUM':'STRONG',lvl=v=>v<.9?'LOW':v<1.2?'MODERATE':'HIGH';
+
+/* ---------- log + sound ---------- */
+let AC;function beep(f=520,d=.08){if(!S.sound)return;try{AC=AC||new AudioContext();const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=f;g.gain.setValueAtTime(.035,AC.currentTime);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+function log(x,c='a'){S.log.push({x,c,b:performance.now()});if(S.log.length>200)S.log.shift();renderLog()}
+let tl=null;const atEnd=el=>el.scrollHeight-el.scrollTop-el.clientHeight<14;
+function renderLog(){const el=$('#log'),stick=atEnd(el)||!el.children.length;el.innerHTML=S.log.map(l=>`<div class="c-${l.c}">&gt; ${l.x}</div>`).join('');tl=el.lastElementChild;if(stick)el.scrollTop=el.scrollHeight;else $('#latest').hidden=false}
+function typeLog(now){const l=S.log[S.log.length-1];if(!l||!tl||!l.b)return;const n=Math.floor((now-l.b)/16);if(n<l.x.length+4){tl.textContent='> '+l.x.slice(0,n)+(n<l.x.length?'▌':'');if($('#latest').hidden){const el=$('#log');el.scrollTop=el.scrollHeight}}}
+
+/* ---------- plant geometry (units: cm) ---------- */
+const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],mul=(a,s)=>[a[0]*s,a[1]*s,a[2]*s],nrm=a=>mul(a,1/(Math.hypot(...a)||1)),lerp3=(a,b,u)=>[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,a[2]+(b[2]-a[2])*u];
+const crs=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const dirA=(az,el)=>[Math.cos(az)*Math.cos(el),Math.sin(el),Math.sin(az)*Math.cos(el)];
+function build(sd){const r=rng(sd.rs),G=sd.genes,Z=G.size,L=[],V=[],K=[],F=[],roots=[];
+  const seg=(a,b,t0,t1,o={})=>L.push({a,b,t0,t1,w:o.w||1,ph:o.ph||'v',ax:o.ax});
+  const leaf=(p,d,len,wid,sh,t,gw=.1)=>V.push({p,d:nrm(d),len,wid,sh,t,gw});
+  const tick=(p,t,len,o={})=>K.push({p,t,len,ph:o.ph||'v',ax:o.ax,c:o.c||'g'});
+  if(G.form==='herb'){let node=0;
+    const perp=(d,az)=>{const e1=nrm(crs(d,Math.abs(d[1])<.9?[0,1,0]:[1,0,0])),e2=crs(d,e1);return add(mul(e1,Math.cos(az)),mul(e2,Math.sin(az)))};
+    (function br(p,d,len,dep,t){let c=p;
+      for(let i=0;i<3;i++){d=nrm(add(d,[(r()-.5)*.3+G.curl*.1,.1,(r()-.5)*.3]));const q=add(c,mul(d,len/3));seg(c,q,t,t+len/3,{w:dep<2?2:1});t+=len/3;c=q;
+        const az=node++*Math.PI/2+r()*.3;for(const s of[0,Math.PI])leaf(c,dirA(az+s,.3+r()*.35),(3.6+r()*1.6)*G.lsz*Z,(2.4+r()*.8)*G.lwid*Z,'oval',t,.1*30)}
+      if(dep>=G.dep){if(r()<G.fl)F.push({k:'whorl',p:c,d,len:8*Z,o:r(),t});return}
+      const nb=1+(r()<G.br?1:0)+(dep<2&&r()<G.br*.5?1:0),az=r()*TAU;
+      for(let k=0;k<nb;k++){const a=k===0&&nb>1?G.ang*.3:G.ang*(.8+.4*r());br(c,nrm(add(mul(d,Math.cos(a)),mul(perp(d,az+k*TAU/nb),Math.sin(a)))),len*(.7+.1*r()),dep+1,t+r()*.5)}})([0,0,0],[0,1,0],20*Z*G.len,0,0);
+    const T=Math.max(...L.map(s=>s.t1));L.forEach(s=>{s.t0/=T;s.t1/=T});V.forEach(l=>{l.t/=T;l.gw=.1});F.forEach(f=>f.t/=T)}
+  else if(G.form==='clump'){const nd=34+G.dense;
+    for(let i=0;i<nd;i++){const b=[(r()-.5)*7,0,(r()-.5)*7];leaf(b,dirA(r()*TAU,.35+r()*1.05),(8+r()*9)*Z,0,'needle',r()*.92,.12)}
+    for(let k=0;k<G.stems;k++){const b=[(r()-.5)*6,0,(r()-.5)*6],az=r()*TAU,lean=.08+r()*.22,d=nrm([Math.cos(az)*lean,1,Math.sin(az)*lean]),H=(38+r()*18)*Z*G.len,o=r(),q1=add(b,mul(d,13*Z)),t0=k/G.stems*.6;
+      seg(b,q1,t0,t0+.4);for(let j=1;j<4;j++)leaf(lerp3(b,q1,j/4),dirA(r()*TAU,.5+r()*.6),(5+r()*4)*Z,0,'needle',t0+.1*j,.12);
+      let c=q1;for(let j=0;j<3;j++){const q=add(q1,mul(d,(H-13*Z)*(j+1)/3));seg(c,q,o*.3+j*.22,o*.3+(j+1)*.22,{ph:'f'});c=q}
+      F.push({k:'spike',p:c,d,len:7*Z,o,t:0,ph:'f'})}}
+  else if(G.form==='rosette'){const N=G.nleaf;
+    for(let i=0;i<N;i++){const u=i/N;leaf([0,1+u*2.4,0],dirA(i*2.39996,.06+.95*u**1.4),(7.5-4.4*u)*Z*G.lsz,(3.4-1.4*u)*Z*G.lwid,'spoon',u*.95,.12)}
+    for(let c=0;c<G.cl;c++){const az=r()*TAU,p0=[0,3,0],p1=[Math.cos(az)*5,3+28*Z,Math.sin(az)*5],p2=[Math.cos(az)*15*Z,3+19*Z,Math.sin(az)*15*Z],bz=u=>add(add(mul(p0,(1-u)**2),mul(p1,2*u*(1-u))),mul(p2,u*u));
+      let pv=p0;const pts=[];for(let j=1;j<=10;j++){const q=bz(j/10);seg(pv,q,c*.08+(j-1)/10*.8,c*.08+j/10*.8,{ph:'f'});if(j%3===1&&j<7)tick(q,c*.08+j/10*.8,1.6*Z,{ph:'f'});if(j>=6)pts.push(q);pv=q}
+      F.push({k:'bells',pts,o:r(),t:0,ph:'f'})}}
+  else if(G.form==='column'){const h=60*Z*G.len,rc=5*Z;
+    const cyl=(x0,z0,y0,hh,rr,n,tA,tB)=>{for(let k=0;k<n;k++){const th=k/n*TAU,px=x0+rr*Math.cos(th),pz=z0+rr*Math.sin(th),ax=[x0,z0];
+        for(let j=0;j<8;j++){const y1=y0+hh*j/8,y2=y0+hh*(j+1)/8,ta=tA+(tB-tA)*j/8,tb=tA+(tB-tA)*(j+1)/8;seg([px,y1,pz],[px,y2,pz],ta,tb,{ax});
+          for(let y=y1+2;y<y2;y+=4)tick([px,y,pz],ta+(tb-ta)*(y-y1)/(y2-y1),1.1*G.spine,{ax,c:'d'})}
+        seg([px,y0+hh,pz],[x0+rr*.3*Math.cos(th),y0+hh+rr*.55,z0+rr*.3*Math.sin(th)],tB-.03,tB,{ax})}};
+    cyl(0,0,0,h,rc,G.ribs,0,1);
+    for(let a=0;a<G.arms;a++){const ay=h*(.3+.25*r()),az=r()*TAU,dx=Math.cos(az),dz=Math.sin(az),ex=rc+8*Z,t0=.4+a*.15;
+      for(const dy of[-rc*.6,0,rc*.6])seg([dx*rc*.8,ay+dy,dz*rc*.8],[dx*ex,ay+dy+3,dz*ex],t0,t0+.08,{w:dy?1:2});
+      cyl(dx*ex,dz*ex,ay+3-rc*.6,h*(.35+.2*r()),rc*.75,Math.max(5,G.ribs-2),t0+.08,1)}
+    for(let c=0;c<G.cl;c++){const az=r()*TAU;F.push({k:'big',p:[Math.cos(az)*rc,h*(.72+.22*r()),Math.sin(az)*rc],d:nrm([Math.cos(az),.9,Math.sin(az)]),o:r(),t:0})}}
+  else if(G.form==='bamboo'){const n=G.stems;
+    for(let i=0;i<n;i++){const b=[(r()-.5)*10,0,(r()-.5)*10],d=nrm([(r()-.5)*.22,1,(r()-.5)*.22]),H=(.6+.4*r())*250*Z*G.len,nn=Math.round(H/24),t0=i/n*.55,t1=t0+.45;
+      for(let j=0;j<nn;j++){const a=add(b,mul(d,H*j/nn)),q=add(b,mul(d,H*(j+1)/nn)),ta=t0+(t1-t0)*j/nn,tb=t0+(t1-t0)*(j+1)/nn;seg(a,q,ta,tb,{w:2});if(j<nn-1)tick(q,tb,3.2);
+        if(j/nn>.45&&j<nn-1){const az=r()*TAU,bd=nrm([Math.cos(az)*1.3,.55,Math.sin(az)*1.3]),bl=(16+r()*18)*Z*(1.3-j/nn),e=add(q,mul(bd,bl));seg(q,e,tb,tb+.05);
+          for(let k=0;k<4;k++)leaf(lerp3(q,e,.55+k*.15),dirA(az+(r()-.5)*1.6,-.15-r()*.5),(11+r()*6)*G.lsz*Z,1.5*G.lwid*Z,'lance',tb+.03,.08)}}
+      const top=add(b,mul(d,H));for(let k=0;k<3;k++)leaf(top,dirA(r()*TAU,-.1-r()*.4),(11+r()*5)*G.lsz*Z,1.5*G.lwid*Z,'lance',t1-.02,.05)}}
+  else if(G.form==='sun'){const H=(120+r()*40)*Z*G.len,n=9;let c=[0,0,0],d=[0,1,0];
+    for(let j=0;j<n;j++){d=nrm(add(d,[(r()-.5)*.08+G.curl*.03,0,(r()-.5)*.08]));const q=add(c,mul(d,H/n)),t0=j/n*.9;seg(c,q,t0,t0+.9/n,{w:2});c=q;
+      if(j<n-1)leaf(q,dirA(j*2.4,.05+.04*j),(27-1.6*j)*G.lsz*Z,(20-1.2*j)*G.lwid*Z,'oval',t0+.05,.12);
+      if(j>=5&&j-5<G.cl-1){const az=j*2.4+1.2,e=add(q,mul(nrm([Math.cos(az),1.1,Math.sin(az)]),20*Z));seg(q,e,t0+.05,t0+.15);F.push({k:'sun',p:e,s:.55,o:r(),t:t0})}}
+    F.push({k:'sun',p:c,s:1,o:r(),t:.9})}
+  else if(G.form==='aloe'){const N=Math.max(10,G.nleaf-4);
+    for(let i=0;i<N;i++){const u=i/N;leaf([0,1+u*3,0],dirA(i*2.39996,.15+.9*u**1.3),(42-14*u)*Z*G.lsz,(7-2*u)*Z*G.lwid,'tooth',u*.9,.12)}
+    const top=[0,70*Z*G.len,0];let pv=[0,4,0];for(let j=1;j<=5;j++){const q=lerp3([0,4,0],top,j/5);seg(pv,q,(j-1)/5*.5,j/5*.5,{ph:'f'});pv=q}
+    for(let k=0;k<G.cl;k++){const az=k/G.cl*TAU+r(),d=nrm([Math.cos(az)*.5,1,Math.sin(az)*.5]),e=add(top,mul(d,(30+r()*15)*Z));seg(top,lerp3(top,e,.5),.5,.7,{ph:'f'});seg(lerp3(top,e,.5),e,.7,.9,{ph:'f'});F.push({k:'cone',p:e,d:[0,1,0],len:15*Z,o:r(),t:0,ph:'f'})}}
+  else if(G.form==='spider'){const N=G.nleaf+8;
+    for(let i=0;i<N;i++){const l={p:[(r()-.5)*3,2,(r()-.5)*3],d:dirA(i*2.4,.55+r()*.75),len:(26+r()*16)*Z*G.lsz,wid:1.7*G.lwid*Z,sh:'strap',t:r()*.9,gw:.15,arch:.4+r()*.6};V.push(l)}}
+  else{const n=G.stems;
+    for(let i=0;i<n;i++){const az=r()*TAU,lean=.05+r()*.17;leaf([(r()-.5)*7,0,(r()-.5)*7],[Math.cos(az)*lean,1,Math.sin(az)*lean],(52+r()*30)*Z*G.len,(5.5+r()*1.5)*G.lwid*Z,'sword',i/n*.6,.4)}}
+  const rr=rng(sd.rs+7);(function rt(p,d,len,dep){const q=add(p,mul(d,len));roots.push({a:p,b:q,o:dep/4});if(dep<3)for(let k=0;k<2;k++)rt(q,nrm(add(d,[(rr()-.5)*1.3,-.15,(rr()-.5)*1.3])),len*.65,dep+1)})([0,0,0],[0,-1,0],6,0);
+  const pts=L.map(s=>s.b).concat(V.map(l=>add(l.p,mul(l.d,l.len))));
+  const maxY=Math.max(10,...pts.map(q=>q[1])),maxR=Math.max(10,...pts.map(q=>Math.hypot(q[0],q[2])));
+  return{L,V,K,F,roots,maxY,maxR,ord:V.map((l,i)=>i).sort((a,b)=>V[a].t-V[b].t),range:Math.max(45,maxY*1.15)}}
+const rOf=p=>{const r=cl((p.g-.06)/.76,0,1);return(p.seed.typ||'SEED')!=='SEED'?Math.max(r,.12):r},budOf=p=>cl((p.g-.7)/.12,0,1);
+function hOf(p){const P=p.P||(p.P=build(p.seed)),r=rOf(p),bd=budOf(p);let h=0;
+  for(const s of P.L){const v=s.ph==='f'?bd:r;if(v<=s.t0)continue;const f=cl((v-s.t0)/(s.t1-s.t0),0,1);h=Math.max(h,s.a[1]+(s.b[1]-s.a[1])*f)}
+  for(const l of P.V){if(r<=l.t)continue;h=Math.max(h,l.p[1]+l.d[1]*l.len*cl((r-l.t)/l.gw,0,1))}return h}
+
+/* ---------- drawing ---------- */
+let wpT=-1e9,parts=[],fpos=[];
+function canvasOf(sel){const c=$(sel),o={c,x:c.getContext('2d'),W:0,H:0,d:1};new ResizeObserver(()=>{const b=c.getBoundingClientRect();o.d=Math.min(2,devicePixelRatio||1);o.W=b.width;o.H=b.height;c.width=o.W*o.d;c.height=o.H*o.d}).observe(c);return o}
+const MAIN=canvasOf('#cv'),ARC=canvasOf('#acv');
+const C={a:'255,176,0',g:'125,255,155',d:'125,255,155',y:'255,228,92',b:'92,200,255',w:'215,255,228',r:'255,75,62'};
+function draw(o,p,now,live){const{c:cv,x:ctx,W,H,d:dpr}=o;if(!W||!H)return;
+  const sp=(path,col,al,lw)=>{ctx.strokeStyle=`rgba(${col},${al})`;ctx.shadowColor=`rgba(${col},.8)`;ctx.lineWidth=lw;ctx.stroke(path)};
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);ctx.shadowBlur=0;
+  const P=p?(p.P||(p.P=build(p.seed))):null,G=p?p.seed.genes:null,base=H*.8,cx=W/2;
+  const sc=P?Math.min((base-H*.07)/P.range,(W*.46)/(P.maxR+6)):(base-H*.07)/60,R=Math.min(Math.max(18*sc,16),W*.3),pd=Math.min(Math.max(16*sc,12),H*.14);
+  const rot=RM?.6:now*.00015,co=Math.cos(rot),si=Math.sin(rot);
+  const pr=v=>{const xr=v[0]*co-v[2]*si,zr=v[0]*si+v[2]*co,f=1/(1+zr*.004);return[cx+xr*sc*f,base-v[1]*sc*f]};
+  const zrel=(v,ax)=>(v[0]-ax[0])*si+(v[2]-ax[1])*co;
+  const fl=new Path2D();for(let i=-7;i<=7;i++){fl.moveTo(cx+i*R*.45,base+pd);fl.lineTo(cx+i*R*1.7,H)}
+  for(let j=0;j<4;j++){const y=base+pd+(H-base-pd)*(j/3)**1.6;fl.moveTo(0,y);fl.lineTo(W,y)}sp(fl,C.a,.09,1);
+  ctx.shadowBlur=6;
+  const pod=new Path2D();pod.ellipse(cx,base,R,R*.26,0,0,TAU);pod.moveTo(cx+R*.82,base+pd);pod.ellipse(cx,base+pd,R*.82,R*.2,0,0,TAU);sp(pod,C.a,.55,1.2);
+  for(let k=0;k<10;k++){const a=rot+k*TAU/10,s=Math.sin(a),v=new Path2D();v.moveTo(cx+Math.cos(a)*R,base+s*R*.26);v.lineTo(cx+Math.cos(a)*R*.82,base+pd+s*R*.2);sp(v,C.a,s>0?.5:.15,1)}
+  ctx.font='16px VT323, monospace';ctx.fillStyle='rgba(255,176,0,.75)';ctx.textAlign='left';
+  for(const[x,y,dx,dy]of[[10,10,1,1],[W-10,10,-1,1],[10,H-10,1,-1],[W-10,H-10,-1,-1]]){const c=new Path2D();c.moveTo(x,y+dy*16);c.lineTo(x,y);c.lineTo(x+dx*16,y);sp(c,C.a,.6,1.2)}
+  if(live)fpos=[];
+  if(!p){ctx.textAlign='center';ctx.font='24px VT323, monospace';ctx.fillText(S.vault.length?'POD 01 EMPTY':'ARCHIVE EXHAUSTED',cx,base-H*.36);ctx.font='18px VT323, monospace';ctx.fillStyle='rgba(255,176,0,.55)';ctx.fillText(S.vault.length?'OPEN THE VAULT [2] TO COMMIT A SAMPLE':'NO SAMPLES REMAIN',cx,base-H*.36+24)}
+  else{const g=p.g,r=rOf(p),bud=budOf(p),typ=p.seed.typ||'SEED',succ=G.kind==='succ',bloom=cl((g-.82)/.08,0,1),set=p.poll?cl((g-.9)/.1,0,1):0,spent=!p.poll&&succ?cl((g-.92)/.08,0,1):0;
+    let al=.4+.6*p.hp/100;if(p.sen)al*=1-.45*cl((g-(p.sg??.91))/Math.max(.08,1-(p.sg??.91)),0,1);if(live&&p.hp<40&&Math.random()<.12)al*=.35;
+    const rp=new Path2D(),rootR=cl(g/.06,0,1)*.6+r*.4;for(const s of P.roots){if(s.o>rootR)continue;const A=pr(s.a),Bq=pr(s.b);rp.moveTo(A[0],A[1]);rp.lineTo(Bq[0],Bq[1])}sp(rp,C.g,.32*al,1);
+    if(g<.14&&typ==='SEED'){const q=new Path2D();q.ellipse(cx,base+7,6,3.6,.4,0,TAU);sp(q,C.w,.9*(1-r*6),1.4)}
+    const pulse=live?(now-wpT)/2200:-1,PT={},P2=k=>PT[k]||(PT[k]=new Path2D()),mh=P.maxY,yf=cl((80-p.hp)/45,0,1),red=p.red||{},gone=p.gone||{};
+    const vis=P.ord.filter(i=>r>P.V[i].t&&!gone[i]&&red[i]==null),yel=new Set(vis.slice(0,Math.round(yf*vis.length))),stemY=yf>(G.form==='column'?.3:.6);
+    for(const s of P.L){const v=s.ph==='f'?bud:r;if(v<=s.t0)continue;const f=cl((v-s.t0)/(s.t1-s.t0),0,1),e=lerp3(s.a,s.b,f),A=pr(s.a),E=pr(e);
+      const back=s.ax&&zrel(lerp3(s.a,e,.5),s.ax)>0,grow=(f<1||v-s.t1<.03)&&(s.ph==='f'?bud<1:g<.82);
+      const col=pulse>=0&&pulse<1.15&&Math.abs(s.a[1]/mh-pulse)<.08?'b':grow?'w':back?'d':stemY?'y':'g',k=col+(s.w>1?'2':'1');P2(k).moveTo(A[0],A[1]);P2(k).lineTo(E[0],E[1])}
+    for(const t of P.K){const v=t.ph==='f'?bud:r;if(v<t.t||(t.ax&&zrel(t.p,t.ax)>0))continue;const A=pr(t.p),l=Math.max(2,t.len*sc),q=P2(t.c==='d'?'d1':'g1');
+      if(t.c==='d'){const ox=A[0]>pr([t.ax[0],t.p[1],t.ax[1]])[0]?1:-1;q.moveTo(A[0],A[1]);q.lineTo(A[0]+ox*l,A[1]-l*.4)}else{q.moveTo(A[0]-l,A[1]);q.lineTo(A[0]+l,A[1])}}
+    const droop=0;
+    for(let li=0;li<P.V.length;li++){const l=P.V[li];if(r<=l.t)continue;const lst=gone[li]?3:red[li]!=null?(live&&S.t-red[li]>8?3:2):yel.has(li)?1:0;if(lst===3)continue;const lf=cl((r-l.t)/l.gw,0,1),soft=l.sh==='oval'||l.sh==='lance',d=soft?[l.d[0],l.d[1]-droop*.7,l.d[2]]:l.d;
+      const A=pr(l.p),T=pr(add(l.p,mul(d,l.len*lf))),dx=T[0]-A[0],dy=T[1]-A[1],ln=Math.hypot(dx,dy)||1,nx=-dy/ln,ny=dx/ln,w=l.wid*sc*.5*Math.max(lf,.3),q=P2(lf<1?'w1':['g1','y1','r1'][lst]);
+      const at=u=>[A[0]+dx*u,A[1]+dy*u];
+      if(l.sh==='needle'){q.moveTo(A[0],A[1]);q.lineTo(T[0],T[1])}
+      else if(l.sh==='strap'){const L2=l.len*lf,Cc=pr(add(l.p,mul(d,L2*.55))),T2=pr(add(add(l.p,mul(d,L2)),[0,-L2*l.arch*.8-droop*L2*.3,0])),ex=T2[0]-A[0],ey=T2[1]-A[1],el=Math.hypot(ex,ey)||1,mx2=-ey/el,my2=ex/el;
+        q.moveTo(A[0]+mx2*w*.5,A[1]+my2*w*.5);q.quadraticCurveTo(Cc[0]+mx2*w,Cc[1]+my2*w,T2[0],T2[1]);q.quadraticCurveTo(Cc[0]-mx2*w,Cc[1]-my2*w,A[0]-mx2*w*.5,A[1]-my2*w*.5)}
+      else if(l.sh==='tooth'){const m=at(.45),k2=1.25;q.moveTo(A[0],A[1]);q.quadraticCurveTo(m[0]+nx*w*k2,m[1]+ny*w*k2,T[0],T[1]);q.quadraticCurveTo(m[0]-nx*w*k2,m[1]-ny*w*k2,A[0],A[1]);
+        const m1=at(.2),m2=at(.75);q.moveTo(m1[0],m1[1]);q.quadraticCurveTo(at(.5)[0]+nx*w*.35,at(.5)[1]+ny*w*.35,m2[0],m2[1]);
+        for(let u=.15;u<.9;u+=.11){const c=at(u),hw=w*k2*.5*4*u*(1-u)*1.1,tl=Math.max(2,w*.25);for(const s2 of[-1,1]){const ex2=c[0]+nx*hw*s2,ey2=c[1]+ny*hw*s2;q.moveTo(ex2,ey2);q.lineTo(ex2+nx*tl*s2+dx/ln*tl,ey2+ny*tl*s2+dy/ln*tl)}}}
+      else if(l.sh==='spoon'){const c1=at(.35),c2=at(.85);q.moveTo(A[0],A[1]);q.bezierCurveTo(c1[0]+nx*w*.9,c1[1]+ny*w*.9,c2[0]+nx*w*2,c2[1]+ny*w*2,T[0],T[1]);q.bezierCurveTo(c2[0]-nx*w*2,c2[1]-ny*w*2,c1[0]-nx*w*.9,c1[1]-ny*w*.9,A[0],A[1]);
+        const m=at(.25),m2=at(.8);q.moveTo(m[0],m[1]);q.quadraticCurveTo(at(.55)[0]+nx*w*.5,at(.55)[1]+ny*w*.5,m2[0],m2[1])}
+      else if(l.sh==='sword'){const m=at(.42),bw=w*.55,mw=w*1.15;q.moveTo(A[0]+nx*bw,A[1]+ny*bw);q.quadraticCurveTo(m[0]+nx*mw*1.3,m[1]+ny*mw*1.3,T[0],T[1]);q.quadraticCurveTo(m[0]-nx*mw*1.3,m[1]-ny*mw*1.3,A[0]-nx*bw,A[1]-ny*bw);
+        const bp=P2('d1'),step=.075/G.band;for(let u=.08;u<.9;u+=step){const c=at(u),hw=(u<.42?bw+(mw-bw)*u/.42:mw*(1-u)/.58)*.8,zz=4;bp.moveTo(c[0]-nx*hw,c[1]-ny*hw);
+          for(let z=1;z<=zz;z++){const s=-1+2*z/zz,o2=(z%2?3:-3);bp.lineTo(c[0]+nx*hw*s+dx/ln*o2,c[1]+ny*hw*s+dy/ln*o2)}}}
+      else{const k=l.sh==='oval'?2:1.1,m=at(.5);q.moveTo(A[0],A[1]);q.quadraticCurveTo(m[0]+nx*w*k,m[1]+ny*w*k,T[0],T[1]);q.quadraticCurveTo(m[0]-nx*w*k,m[1]-ny*w*k,A[0],A[1]);q.moveTo(A[0],A[1]);q.lineTo(T[0],T[1])}}
+    if(p.kids)for(const k of p.kids){const b=[Math.cos(k.a)*12,0,Math.sin(k.a)*12],q=P2('g1');
+      if(G.form==='spider'){const a=k.a,s0=pr([0,8,0]),c1=pr([Math.cos(a)*22,26,Math.sin(a)*22]),e3=[Math.cos(a)*30,-14,Math.sin(a)*30],e=pr(e3),st=P2('g1');st.moveTo(s0[0],s0[1]);st.quadraticCurveTo(c1[0],c1[1],e[0],e[1]);
+        for(let i=0;i<6;i++){const az=i/6*TAU+a,T=pr(add(e3,[Math.cos(az)*7,3+Math.abs(Math.sin(az))*3,Math.sin(az)*7]));q.moveTo(e[0],e[1]);q.quadraticCurveTo((e[0]+T[0])/2,Math.min(e[1],T[1])-4,T[0],T[1])}}
+      else if(G.form==='bamboo'){const A=pr(b),T=pr(add(b,[0,16,0]));q.moveTo(A[0],A[1]);q.lineTo(T[0],T[1]);for(const y of[6,12]){const m=pr(add(b,[0,y,0]));q.moveTo(m[0]-4,m[1]);q.lineTo(m[0]+4,m[1])}
+        for(const a of[.6,2.4]){const e=pr(add(b,[Math.cos(a)*7,20,Math.sin(a)*7]));q.moveTo(T[0],T[1]);q.lineTo(e[0],e[1])}}
+      else for(let i=0;i<3;i++){const A=pr(add(b,[(i-1)*1.5,0,0])),T=pr(add(b,[(i-1)*3,11+i*2,0])),w=4;q.moveTo(A[0]-w*.4,A[1]);q.quadraticCurveTo((A[0]+T[0])/2-w,(A[1]+T[1])/2,T[0],T[1]);q.quadraticCurveTo((A[0]+T[0])/2+w,(A[1]+T[1])/2,A[0]+w*.4,A[1])}}
+    for(const k in PT)sp(PT[k],C[k[0]],al*(k[0]==='d'?.32:k[0]==='g'?.85:.95),k[1]==='2'?2.4:1.3);
+    if(FLW(G)){const pc=pcol(G),fs=cl(sc*1.1,2,6),pp=new Path2D(),yp=new Path2D(),ax=new Path2D(),bq=new Path2D(),pa=al*(1-Math.max(set*.8,spent*.85));
+      const dot=(path,x,y,rr)=>{path.moveTo(x+rr,y);path.arc(x,y,rr,0,TAU)};
+      for(const f of P.F){if(f.ph!=='f'&&r<f.t)continue;if(f.ph==='f'&&bud<.9)continue;if(f.ph!=='f'&&g<.72)continue;
+        const bo=cl(bloom*1.5-f.o*.5,0,1),bdg=f.ph==='f'?1:budOf(p);
+        if(f.k==='whorl'||f.k==='spike'){const n=f.k==='whorl'?6:9,A=pr(f.p),T=pr(add(f.p,mul(f.d,f.len*bdg))),dx=T[0]-A[0],dy=T[1]-A[1],ln=Math.hypot(dx,dy)||1,nx=-dy/ln,ny=dx/ln;
+          ax.moveTo(A[0],A[1]);ax.lineTo(T[0],T[1]);
+          for(let i=1;i<=n;i++){const u=i/(n+1),x=A[0]+dx*u,y=A[1]+dy*u,tb=cl(bo*1.6-u*.6,0,1),z=f.k==='whorl'?fs:fs*.75;
+            if(live&&i%3===0)fpos.push([x,y]);
+            if(tb<=0){dot(bq,x+nx*z*.6,y+ny*z*.6,1);dot(bq,x-nx*z*.6,y-ny*z*.6,1);continue}
+            for(const s of[-1,1]){const px=x+nx*z*s*1.1,py=y+ny*z*s*1.1;pp.moveTo(px+z*tb,py);pp.ellipse(px,py,z*tb,z*tb*.55,Math.atan2(ny,nx),0,TAU);if(set>0)dot(yp,px,py,.8+set*1.2)}}}
+        else if(f.k==='bells'){f.pts.forEach((q,i)=>{const c=pr(q),tb=cl(bo*1.5-i/f.pts.length*.5,0,1),bw=fs*1.3*tb;if(live&&i%2===0)fpos.push(c);
+            if(tb<=0){dot(bq,c[0],c[1]+2,1.3);return}const y=c[1]+3;pp.moveTo(c[0]-bw,y);pp.quadraticCurveTo(c[0],y+bw*2.6,c[0]+bw,y);pp.lineTo(c[0],y-bw*.4);pp.closePath();ax.moveTo(c[0],c[1]);ax.lineTo(c[0],y-bw*.4);if(set>0)dot(yp,c[0],y+bw,1+set*1.3)})}
+        else if(f.k==='cone'){const n=10,A=pr(f.p),T=pr(add(f.p,mul(f.d,f.len*bdg))),dx=T[0]-A[0],dy=T[1]-A[1],ln=Math.hypot(dx,dy)||1,nx=-dy/ln,ny=dx/ln;ax.moveTo(A[0],A[1]);ax.lineTo(T[0],T[1]);
+          for(let i=0;i<n;i++){const u=i/n,x=A[0]+dx*u,y=A[1]+dy*u,wd=fs*1.6*(1-u*.6),tb=cl(bo*1.6-u*.7,0,1);if(live&&i%3===0)fpos.push([x,y]);
+            for(const s2 of[-1,-.3,.3,1]){const bx=x+nx*wd*s2*.7,by=y+ny*wd*s2*.7;if(tb<=0){dot(bq,bx,by,.8);continue}pp.moveTo(bx,by);pp.lineTo(bx+nx*wd*s2*.6*tb,by+ny*wd*s2*.6*tb+wd*.9*tb);if(set>0)dot(yp,bx,by+wd*.6,.7+set)}}}
+        else if(f.k==='sun'){const c=pr(f.p),lt=live?S.light/100:.88,hr=cl(17*sc*f.s*(G.hsz||1),10,110),ky=.45+.5*lt*(1-set*.4),cy=c[1]+hr*(1-lt)*.5+set*hr*.25;if(live)fpos.push([c[0],cy]);
+          const bb=budOf(p);if(bo<=0){if(bb>0){const br=hr*.35*bb;bq.moveTo(c[0]+br,cy);bq.ellipse(c[0],cy,br,br*ky,0,0,TAU);for(let i=0;i<10;i++){const a=i/10*TAU;ax.moveTo(c[0]+Math.cos(a)*br,cy+Math.sin(a)*br*ky);ax.lineTo(c[0]+Math.cos(a)*br*1.5,cy+Math.sin(a)*br*1.5*ky)}}continue}
+          const dr=hr*.42,pl=hr*.58*bo,n=G.pet||21;for(let i=0;i<n;i++){const a=i/n*TAU+f.o,x=c[0]+Math.cos(a)*(dr+pl*.5),y=cy+Math.sin(a)*(dr+pl*.5)*ky;pp.moveTo(x+Math.cos(a)*pl*.5,y+Math.sin(a)*pl*.5*ky);pp.ellipse(x,y,pl*.5,Math.max(1,pl*.16),Math.atan2(Math.sin(a)*ky,Math.cos(a)),0,TAU)}
+          const sd=set>0?yp:ax;for(let i=0;i<70;i++){const rad=dr*Math.sqrt(i/70),a=i*2.39996;dot(sd,c[0]+Math.cos(a)*rad,cy+Math.sin(a)*rad*ky,.7+set*.9)}}
+        else{const c=pr(f.p),e=pr(add(f.p,mul(f.d,6))),ang=Math.atan2(e[1]-c[1],e[0]-c[0]);
+          if(bo<=0){const bl=cl(sc*6,8,22)*budOf(p);if(bl>0){const m=[c[0]+Math.cos(ang)*bl*.5,c[1]+Math.sin(ang)*bl*.5];bq.moveTo(m[0]+bl*.5*Math.cos(ang),m[1]+bl*.5*Math.sin(ang));bq.ellipse(m[0],m[1],bl*.5,bl*.22,ang,0,TAU)}continue}
+          const rr=cl(sc*9,12,40)*bo,m=[c[0]+Math.cos(ang)*rr*.55,c[1]+Math.sin(ang)*rr*.55];if(live)fpos.push(m);
+          for(const[n,rad,off]of[[12,1,0],[9,.62,.3]])for(let i=0;i<n;i++){const a=i/n*TAU+off+f.o*3,x=m[0]+Math.cos(a)*rr*rad*.5,y=m[1]+Math.sin(a)*rr*rad*.38;pp.moveTo(x+Math.cos(a)*rr*rad*.5,y+Math.sin(a)*rr*rad*.5);pp.ellipse(x,y,rr*rad*.5,rr*rad*.16,a,0,TAU)}
+          dot(yp,m[0],m[1],2+set*rr*.25);for(let i=0;i<8;i++){const a=i/8*TAU;dot(yp,m[0]+Math.cos(a)*rr*.12,m[1]+Math.sin(a)*rr*.1,.8)}}}
+      sp(ax,C.g,al*.8,1);sp(pp,pc,pa,1.1);sp(yp,C.y,al,1.2);sp(bq,C.w,al,1.2)}
+    ctx.shadowBlur=0;ctx.textAlign='left';ctx.font='15px VT323, monospace';ctx.fillStyle='rgba(255,176,0,.5)';const rl=new Path2D(),m=P.range>200;
+    for(let i=0;i<=8;i++){const y=base-i*(base-H*.07)/8,v=(base-y)/sc;rl.moveTo(28,y);rl.lineTo(i%2?33:38,y);if(i%2===0)ctx.fillText(m?(v/100).toFixed(1)+' M':Math.round(v)+'',42,y+4)}sp(rl,C.a,.5,1)}
+  if(!live)return;
+  ctx.shadowBlur=5;parts=parts.filter(q=>(q.l-=.012)>0);for(const q of parts){q.x+=q.vx;q.y+=q.vy;q.vy+=.01;const d=new Path2D();d.arc(q.x,q.y,1.2,0,TAU);ctx.fillStyle=`rgba(${C.y},${q.l})`;ctx.fill(d)}
+  if(!RM){ctx.shadowBlur=0;ctx.fillStyle='rgba(255,176,0,.07)';ctx.fillRect(0,H*(.5+.46*Math.sin(now/2600)),W,2)}
+  if((S.ev&&S.ev.k==='cor'&&Math.random()<.5)||(S.drift&&Math.random()<.02))for(let i=0;i<3;i++){const y=Math.random()*H,h=6+Math.random()*24;ctx.drawImage(cv,0,y*dpr,cv.width,h*dpr,(Math.random()-.5)*30,y,W,h)}}
+
+/* ---------- reports ---------- */
+const lineStat=o=>{const n=S.vault.filter(v=>v.o===o).length;return n?`<div class="c-g">LINE STATUS: ${n} SAMPLE${n>1?'S':''} OF THIS LINE IN THE VAULT.</div>`:'<div class="c-r">NO SAMPLES OF THIS LINE REMAIN IN THE VAULT.</div>'};
+const sline=s=>[`${s.id} · ${s.typ} · VIABILITY ${Math.round(s.via)}%${s.lab&&s.lab.length?' · VARIANT: '+s.lab.join(', '):''}`,s.lab&&s.lab.length?'c-y':'c-g'];
+function report(title,cls,lines,foot){ask(`<div class="${cls}">${title}</div><hr>`+lines.map(([t,c])=>`<div class="${c||''}">${t}</div>`).join('')+(foot?'<hr>'+foot:''),[['VIEW IN VAULT',()=>setTab('vault')],['CLOSE',()=>{}]])}
+
+/* ---------- simulation ---------- */
+const WARN={},mid=b=>(b[0]+b[1])/2;
+const WM={water:(v,b)=>v<mid(b)?'SUBSTRATE MOISTURE LOW.':'SUBSTRATE TOO WET. ROOT ROT RISK.',nut:(v,b)=>v<mid(b)?'NUTRIENT RESERVE DEPLETED.':'NUTRIENTS TOO RICH FOR THIS SPECIES. FLUSH [X].',light:(v,b)=>v<mid(b)?'LIGHT LEVEL LOW. GROWTH SLOWED.':'LIGHT TOO INTENSE FOR THIS SPECIES.',temp:(v,b)=>v>mid(b)?'BAY TEMPERATURE HIGH.':'BAY TEMPERATURE LOW.'};
+const EV={pow:[25,'POWER FLUCTUATION. GROW ARRAY OFFLINE.','POWER RESTORED. GROW ARRAY ONLINE.'],col:[50,'COOLANT LOOP FAULT. BAY TEMPERATURE RISING.','COOLANT LOOP STABLE.'],cor:[18,'DATA BUS ERROR. TELEMETRY UNRELIABLE.','DATA BUS RESYNCHRONISED.']};
+function startEv(){const k=pick(Math.random,['pow','pow','col','cor','cor']);S.ev={k,d:EV[k][0]};log(EV[k][1],'r');beep(180,.25);
+  if((k==='pow'||k==='col')&&S.vault.length&&Math.random()<.5){S.ev.cryo=1;S.ev.dm={};log(k==='pow'?'CRYO VAULT ON RESERVE POWER. STORED SAMPLES DEGRADING.':'CRYO VAULT WARMING. STORED SAMPLES DEGRADING.','r')}}
+function endEv(){const e=S.ev,k=e.k;S.ev=null;if(EV[k][2])log(EV[k][2],'g');ms('WEATHERED A '+{pow:'POWER FLUCTUATION',col:'COOLANT FAULT',cor:'DATA BUS ERROR'}[k]+'.');
+  if(k==='cor'&&Math.random()<.5){const D=S.drift||(S.drift={aff:[],off:{},rt:{}}),ks=shuf(['water','nut','light','temp'].filter(s=>!D.aff.includes(s)),Math.random).slice(0,2+(Math.random()<.4?1:0));
+    ks.forEach(s=>{D.aff.push(s);D.off[s]=0;D.rt[s]=(Math.random()<.5?-1:1)*(s==='temp'?.15+Math.random()*.15:.5+Math.random()*.6)})}
+  if(e.cryo){const hit=S.vault.filter(s=>(e.dm[s.id]||0)>=.5);hit.forEach(s=>s.deg=Math.round(e.dm[s.id]));
+    log(`CRYO STABLE. ${hit.length} SAMPLE${hit.length===1?'':'S'} DEGRADED.`,'r');
+    if(hit.length)report(`CRYO STABLE. ${hit.length} SAMPLE${hit.length===1?'':'S'} DEGRADED.`,'c-r',hit.map(s=>[`${s.id} · ${s.typ} · −${s.deg}% · NOW ${Math.round(s.via)}%${s.via<15?' · CRITICAL':''}`,s.via<15?'c-r':'']),'<div style="opacity:.7">CLONE TISSUE SUFFERS MOST. SEEDS ARE HARDIER.</div>');renderVault()}}
+function kid(){const p=S.pod;p.kids.push({a:Math.random()*TAU});log(p.seed.genes.form==='bamboo'?'NEW SHOOT EMERGING AT BASE. DETACH [D].':'OFFSET FORMING AT BASE. DETACH [D].','g');ms('FORMED AN OFFSET.');beep(820,.15)}
+function profile(G){log('SPECIES PROFILE ACQUIRED.','y');log(`PREFERS ${mo(G.wat)} MEDIUM, ${nu(G.nutp)} NUTRIENTS AND ${li(G.lp??65)} LIGHT.`,'y');
+  const h=G.kind==='succ'?'SUCCULENT. CUTTINGS RELIABLE [C]. SEED SET POOR.':G.kind==='foliage'?'NON-FLOWERING. OFFSETS EXPECTED. DIVIDE [D] TO SPLIT EARLY.'+(G.cut?' LEAF CUTTINGS POSSIBLE, POOR ODDS [C].':''):G.cut?'CUTTINGS POSSIBLE BEFORE BUDDING [C]. POOR ODDS.':'';if(h)log(h,'y')}
+function step(dt){S.t+=dt;const ev=S.ev,p=S.pod;
+  if(ev&&(ev.d-=dt)<=0)endEv();
+  if(S.drift)for(const s of S.drift.aff){const lim=s==='temp'?8:35;S.drift.off[s]=cl(S.drift.off[s]+S.drift.rt[s]*dt,-lim,lim)}
+  if(S.cal&&(S.cal.t-=dt)<=0){const k=S.cal.k,e=S.drift;S.cal=null;if(e&&e.aff.includes(k)){e.aff=e.aff.filter(x=>x!==k);delete e.off[k];log(`${SN[k]} SENSOR RECALIBRATED. OFFSET CORRECTED.`,'g');ms(`RECALIBRATED A DRIFTING ${SN[k]} SENSOR.`);if(!e.aff.length)S.drift=null}else log(`${SN[k]} SENSOR CHECKED. NO DRIFT FOUND.`)}
+  if(S.ev&&S.ev.cryo)for(const s of S.vault){const nv=Math.max(1,s.via-dt*(s.typ==='SEED'?.13:.28)*(S.ev.k==='col'?.8:1));S.ev.dm[s.id]=(S.ev.dm[s.id]||0)+(s.via-nv);s.via=nv}
+  const pw=!(S.ev&&S.ev.k==='pow');S.light+=((pw?LTV[S.lt]:4)-S.light)*Math.min(1,dt*.6);
+  S.temp+=((19+(pw?LTH[S.lt]:0)+(S.ev&&S.ev.k==='col'?9:0)-[0,5,10][S.vt])-S.temp)*Math.min(1,dt*.12);
+  const G=p?p.seed.genes:null,size=p?.3+.7*p.g:.2;
+  S.water=cl(S.water+dt*DRP[S.drip]-dt*VF[S.vt]*(DRN[S.dr]+.4*(G?G.thirst:1)*size*(1+Math.max(0,S.temp-21)/10)*(1+(S.light-40)/200)),0,100);
+  S.nut=Math.max(0,S.nut-dt*(.14*size*(p&&G.kind!=='foliage'&&p.g>=.72?2:1)+LCH[S.dr]*S.water/60));
+  if(!p)return;
+  const BD=bands(G,p.g),pd=(G.hardy-1)*12;let st=0,inb=0;
+  for(const k in BD){const[lo,hi]=BD[k],v=S[k],ex=k==='temp'?pd/4:0,o=Math.max(0,(lo-ex)-v,v-(hi+ex));st+=Math.min(1.5,o/(k==='temp'?6:22));if(!o)inb++;
+    const sv=shown(k),so=Math.max(0,(lo-ex)-sv,sv-(hi+ex));if(so&&S.t-(WARN[k]??-1e9)>45&&p.g>=.06){WARN[k]=S.t;log(WM[k](sv,BD[k]),'r');beep(220,.15)}}
+  const typ=p.seed.typ||'SEED';
+  if(p.g<.06){p.cs+=inb/5*dt;p.cn+=dt;p.g+=dt*.06/({SEED:20,CUTTING:26,OFFSET:14}[typ]);
+    if(p.g>=.06){const ch=p.seed.via/100+(p.cs/p.cn)*.15;
+      if(Math.random()<ch){p.prof=true;if(typ==='SEED'){p.g=.06;log(`RADICLE DETECTED. ${p.seed.id} IS ALIVE.`,'g');ms('GERMINATED. FIRST ROOT DETECTED.')}
+        else{p.g=.2;log(typ==='CUTTING'?`ROOTS DETECTED. ${p.seed.id} HAS TAKEN.`:`${p.seed.id} ESTABLISHED IN POD.`,'g');ms(typ==='CUTTING'?'CUTTING ROOTED.':'OFFSET ESTABLISHED.')}
+        profile(G);beep(880,.12)}
+      else{log(typ==='SEED'?'NO RADICLE DETECTED. SAMPLE NON-VIABLE.':typ==='CUTTING'?'CUTTING FAILED TO ROOT.':'OFFSET FAILED TO ESTABLISH.','r');ms(typ==='SEED'?'DID NOT GERMINATE.':'DID NOT TAKE.');end('NON-VIABLE',[])}}return}
+  const capv=p.sen?100-60*cl((p.g-p.sg)/Math.max(.08,1-p.sg),0,1):100;
+  p.hp=cl(p.hp+(st>.05?-st*dt*.4/G.hardy:dt*.5),0,Math.max(p.hp,capv));if(p.hp>capv)p.hp=Math.max(capv,p.hp-dt*.4);
+  if(p.hp<40){const P=p.P||(p.P=build(p.seed)),rr=rOf(p),rd=p.red||(p.red={}),gn=p.gone||(p.gone={});p.ra=(p.ra||0)+dt*(40-p.hp)/40*.5;
+    while(p.ra>=1){p.ra-=1;const i=P.ord.find(i=>rr>P.V[i].t&&!gn[i]&&rd[i]==null);if(i==null)break;rd[i]=S.t;if(!p.nec){p.nec=1;log('TISSUE NECROSIS DETECTED. DAMAGE IS PERMANENT.','r');ms('SUFFERED PERMANENT LEAF LOSS.')}}}
+  if(p.red)for(const i in p.red)if(S.t-p.red[i]>8){(p.gone=p.gone||{})[i]=1;delete p.red[i]}
+  if(p.hp<=0){log(`VITAL SIGNS ABSENT. ${p.seed.id} IS LOST.`,'r');if(p.kids.length)log('UNDETACHED OFFSETS LOST WITH PARENT.','r');ms('VITAL SIGNS FAILED. SPECIMEN LOST.');beep(140,.5);return end('LOST',[])}
+  const b4=p.g,fol=G.kind==='foliage';const lb=BD.light[0];let rate=dt/(p.g<.72?220:300)*G.spd*(S.light<12?.1:S.light<lb?.35+.65*S.light/lb:1)*(.25+.75*p.hp/100)*(st>.4?.6:1);
+  if(G.kind==='flower'&&p.g>=.9&&!p.poll)rate=0;if(fol&&p.kids.length&&p.g>=.95)rate=0;p.g=Math.min(1,p.g+rate);
+  const x=v=>b4<v&&p.g>=v;
+  if(x(.2)){log('SEEDLING ESTABLISHED. FIRST TRUE LEAVES.','g');ms('FIRST TRUE LEAVES.')}
+  if(!fol){if(x(.72)){log(G.form==='column'?'BUDS SWELLING ON THE COLUMN.':'FLOWER STALKS RISING. BUDS FORMING.','y');log('NUTRIENT DEMAND RISING.','y');ms('BUDS FORMED.')}
+    if(x(.82)){ms('FIRST BLOOM. ARCHIVE RECORD RESTORED.');log('IT IS FLOWERING.','p');log('ARCHIVE RECORD RESTORED IN FULL.','p');log(G.kind==='succ'?'POLLINATION OPTIONAL [B]. SEED SET WILL BE POOR.':'HAND-POLLINATE TO SET SEED [B].','y');bloomFx()}
+    if(G.kind==='flower'&&p.g>=.9&&!p.poll&&!p.wm){p.wm=1;log('SEED SET PAUSED. AWAITING POLLINATION.','y')}
+    if(x(1)){log(p.poll?'SEED HEADS MATURE. HARVEST WHEN READY [H].':'BLOOM SPENT. HARVEST [H] TO CLOSE THE RECORD.','p');beep(990,.2)}}
+  else{if(x(.82)){ms('REACHED MATURITY. ARCHIVE RECORD RESTORED.');log('SPECIMEN MATURE.','p');log('ARCHIVE RECORD RESTORED IN FULL.','p');bloomFx()}
+    if(p.nOff<4&&!p.kids.length&&p.g>=OT[p.nOff])kid()}
+  p.seed.rev=Math.max(p.seed.rev,.2+.8*cl(p.g/.82,0,1));
+  if(!S.ev&&Math.random()<dt/110)startEv()}
+function end(st,seeds){const p=S.pod,sd=p.seed;S.arch.unshift({id:sd.id,name:sd.name,gen:sd.gen,st,y:seeds.length,cn:(p.made||[]).length,c:cyc(),c0:p.c,seed:sd,g:p.g,hp:p.hp,poll:p.poll,sen:p.sen,sg:p.sg,gone:{...(p.gone||{}),...Object.fromEntries(Object.keys(p.red||{}).map(k=>[k,1]))},h:hOf(p),ms:p.ms||[]});selArc=S.arch[0];
+  S.pod=null;save();renderVault();renderArch();
+  const made=(p.made||[]).map(sline),typ=sd.typ||'SEED';
+  if(st==='SEEDED')report(`HARVEST REPORT · ${sd.id}`,'c-p',[...seeds.map(sline),...made]);
+  else if(st==='COMPLETED')report(`BLOOM SPENT · ${sd.id}`,'c-p',[[p.poll?'POLLINATED. NO VIABLE SEED SET.':'NOT POLLINATED. NO SEED SET.','c-r'],...made]);
+  else if(st==='PASSED ON')report(`SPECIMEN PASSED ON · ${sd.id}`,'c-p',made);
+  else if(st==='PURGED')report(`SPECIMEN PURGED · ${sd.id}`,'',made.length?made:[['NO SAMPLES WERE TAKEN FROM THIS SPECIMEN.','']]);
+  else if(st==='LOST')report(`SPECIMEN LOST · ${sd.id}`,'c-r',[['VITAL SIGNS FAILED.','c-r'],...made]);
+  else report(typ==='SEED'?`SEED NON-VIABLE · ${sd.id}`:typ==='CUTTING'?`CUTTING FAILED TO ROOT · ${sd.id}`:`OFFSET FAILED TO ESTABLISH · ${sd.id}`,'c-r',[['THE SAMPLE IS LOST.','c-r']]);
+  const box=$('#dm');if(!$('#dlg').hidden&&box.innerHTML.includes(sd.id))box.insertAdjacentHTML('beforeend','<hr>'+lineStat(sd.o));else Q.length&&(Q[Q.length-1][0]+='<hr>'+lineStat(sd.o));
+  if(!S.vault.length)over()}
+function bloomFx(){const c=$('#crt');c.classList.remove('bl');void c.offsetWidth;c.classList.add('bl');beep(1170,.3)}
+function clone(p,typ,via){const sd=p.seed,r=rng(Date.now()%1e9);let g={...sd.genes},lab=[];if(r()<.07)[g,lab]=mutate(sd.genes,r,1);
+  const s={id:'SPC-0'+S.next++,name:sd.name,gen:sd.gen,typ,via,genes:g,rs:sd.rs,o:sd.o,rev:1,par:sd.id,nw:1};S.vault.push(s);(p.made=p.made||[]).push({...s,lab});
+  if(lab.length)log(`SPORT DETECTED IN ${s.id}: ${lab[0]}.`,'y');return s}
+
+/* ---------- actions ---------- */
+const OT=[.45,.65,.82,.95],OV=[88,80,72,64];
+const canCut=p=>{if(!p||p.nCut>=2||p.hp<30||p.g<.06)return false;const G=p.seed.genes;return G.kind==='succ'?p.g>=.35:G.kind==='foliage'?!!G.cut&&p.g>=.3:!!G.cut&&p.g>=.2&&p.g<.72};
+const canDiv=p=>!!p&&p.seed.genes.kind==='foliage'&&!p.kids.length&&p.g>=.3&&p.hp>=40&&p.nOff<4;
+const A={
+  water(){S.water=Math.min(100,S.water+22);wpT=performance.now();log('IRRIGATION CYCLE COMPLETE. +22%.','b');beep(660)},
+  feed(){S.nut=Math.min(100,S.nut+25);log('NUTRIENT DOSE DELIVERED. +25%.');beep(560)},
+  flush(){S.nut=Math.max(0,S.nut-30);S.water=Math.min(100,S.water+30);wpT=performance.now();log('MEDIUM FLUSHED. NUTRIENTS -30%, MOISTURE +30%.','b');ms('MEDIUM FLUSHED.');beep(500)},
+  lights(){S.lt=(S.lt+1)%4;log(`GROW ARRAY: ${LTL[S.lt].toUpperCase()}.`,'y');beep(440)},
+  vent(){S.vt=(S.vt+1)%3;log(`VENT: ${VTL[S.vt].toUpperCase()}.`);beep(400)},
+  drip(){S.drip=(S.drip+1)%4;log(`DRIP IRRIGATION: ${DPL[S.drip].toUpperCase()}.`,'b');beep(620)},
+  cal(){if(S.cal)return log(`${SN[S.cal.k]} SENSOR STILL CALIBRATING.`);ask('<div class="c-y">RECALIBRATE WHICH SENSOR?</div><p style="opacity:.75">ONE SENSOR AT A TIME. EACH TAKES A MOMENT.</p>',[...Object.keys(SN).map(k=>[SN[k],()=>{S.cal={k,t:10};log(`RECALIBRATING ${SN[k]} SENSOR...`);beep(500)}]),['CANCEL',()=>{}]])},
+  drain(){S.dr=(S.dr+1)%3;log(`MEDIUM DRAINAGE SET: ${DRL[S.dr].toUpperCase()}.`);beep(360)},
+  purge(){const p=S.pod;if(!p)return;const id=p.seed.id;ask(`<p class="c-y">PURGE ${id} FROM POD 01?</p><p>THE SPECIMEN WILL BE DESTROYED. SAMPLES ALREADY IN THE VAULT ARE NOT AFFECTED.</p>`,[['CANCEL',()=>{}],['PURGE',()=>{log(`${id} PURGED FROM POD 01.`);ms('PURGED FROM POD 01.');beep(200,.3);end('PURGED',[])}]])},
+  poll(){const p=S.pod;if(!p||!FLW(p.seed.genes)||p.g<.82||p.poll)return;p.poll=true;for(let i=0;i<80;i++){const f=pick(Math.random,fpos.length?fpos:[[MAIN.W/2,MAIN.H/2]]);parts.push({x:f[0],y:f[1],vx:(Math.random()-.5)*1.6,vy:-Math.random()*1.2,l:1})}
+    log('HAND POLLINATION COMPLETE. SEED SET UNDERWAY.','p');ms('HAND-POLLINATED.');beep(1040,.2)},
+  harvest(){const p=S.pod;if(!p||p.g<1||!FLW(p.seed.genes))return;const r=rng(Date.now()%1e9),sc=p.seed.genes.kind==='succ',sd=p.seed,out=[];
+    const n=sc?(p.poll&&r()<.55?1:0):1+(p.hp>65?1:0)+(p.hp>88&&r()<.6?1:0)+(p.seed.genes.form==='sun'?1:0);
+    for(let i=0;i<n;i++){const[g,lab]=mutate(drift(sd.genes,r),r,(r()<.6?1:0)+(r()<.22?1:0)),k={id:'SPC-0'+S.next++,name:sd.name,gen:sd.gen+1,typ:'SEED',via:sc?cl(Math.round(22+p.hp*.2+(r()-.5)*10),12,48):cl(Math.round(62+p.hp*.3+(r()-.5)*10),40,97),genes:g,rs:Math.floor(r()*1e9),o:sd.o,rev:1,par:sd.id,nw:1};
+      S.vault.push(k);out.push({...k,lab});log(`${k.id} SEALED IN VAULT. VIABILITY ${k.via}%.`,'g');if(lab.length)log(`VARIANT IN ${k.id}: ${lab.join(', ')}.`,'y')}
+    if(n){ms('SET SEED: '+out.map(k=>k.id+(k.lab.length?' ('+k.lab.join(', ')+')':'')).join('; ')+'.');log('LIFECYCLE COMPLETE. THE ARCHIVE GROWS.','p')}else{if(p.poll)log('NO VIABLE SEED SET.','r');ms('BLOOM SPENT. RECORD CLOSED.');log('LIFECYCLE COMPLETE.','p')}
+    beep(1300,.25);end(n?'SEEDED':'COMPLETED',out)},
+  detach(){const p=S.pod;if(!p)return;let div=false;if(p.kids.length)p.kids.shift();else if(canDiv(p)){div=true;p.hp-=20}else return;
+    const base=OV[Math.min(p.nOff,3)]+(p.hp-80)*.1+(Math.random()-.5)*6,s=clone(p,'OFFSET',cl(Math.round(div?base-15:base),25,97));
+    log(div?`CLUMP DIVIDED. ${s.id} SEALED IN VAULT. VIABILITY ${s.via}%.`:`OFFSET DETACHED. ${s.id} SEALED IN VAULT. VIABILITY ${s.via}%.`,'g');ms(div?`CLUMP DIVIDED. ${s.id} TAKEN.`:`OFFSET DETACHED AS ${s.id}.`);beep(900,.15);
+    p.nOff++;if(p.nOff===3){p.sen=true;p.sg=p.g;log('PARENT ENTERING SENESCENCE.','p');ms('SENESCENCE BEGAN.')}
+    else if(p.nOff>=4){log(`${p.seed.id} HAS PASSED ON. ITS YOUNG REMAIN.`,'p');ms('PASSED ON AFTER ITS FOURTH OFFSET.');return end('PASSED ON',[])}renderVault()},
+  cut(){const p=S.pod;if(!canCut(p))return;const G=p.seed.genes,sc=G.kind==='succ',s=clone(p,'CUTTING',sc?cl(Math.round(45+p.hp*.4),40,88):cl(Math.round(14+p.hp*.2+(Math.random()-.5)*6),12,36));p.nCut++;p.hp-=15;
+    const w=G.form==='rosette'||G.form==='blade'?'LEAF CUTTING':G.form==='aloe'?'PUP':G.form==='column'?'STEM SECTION':'CUTTING';log(`${w} TAKEN. ${s.id} SEALED IN VAULT. VIABILITY ${s.via}%.`,sc?'g':'y');ms(`${w} TAKEN AS ${s.id}.`);beep(760,.15);renderVault()},
+  speed(){S.speed=S.speed===1?4:S.speed===4?12:1;log(`TIME COMPRESSION ×${S.speed}.`)},
+  sound(){S.sound=!S.sound;beep(800)},
+  manual(first){ask(`<div class="c-y">BCU-03 // FIELD MANUAL</div><hr><div class="man">
+    <p>THE VAULT HOLDS WHAT IS LEFT. EVERY SAMPLE IS UNIQUE. COMMIT ONE TO THE POD AND KEEP IT ALIVE.</p>
+    <p>EACH SPECIES KNOWS WHAT IT WANTS. THE TERMINAL ONLY LEARNS IT ONCE A SAMPLE TAKES ROOT. UNTIL THEN, READ THE RECORDS.</p>
+    <p><span class="c-b">WATER. DRIP. DRAIN.</span> FEED. FLUSH. VENT. LIGHT. EACH ONE CHANGES SOMETHING. WATCH WHAT.</p>
+    <p class="c-p">FLOWERS ARE HUNGRY. SOME NEED A HAND TO SET SEED.</p>
+    <p class="c-g">SEEDS CARRY CHANGE. CUTTINGS AND OFFSETS CARRY MEMORY.</p>
+    <p class="c-y">A YELLOW LEAF CAN STILL BE SAVED. A RED ONE CANNOT.</p>
+    <p class="c-r">THE VAULT IS HELD IN CRYO. WATCH FOR POWER AND COOLANT FAULTS.</p>
+    <p>THIS TERMINAL IS OLD. IT DOES NOT ALWAYS TELL THE TRUTH. RECALIBRATE WHAT YOU DOUBT. TRUST THE PLANT.</p>
+    <p>PURGE ENDS A SPECIMEN. ITS RECORD IS KEPT.</p>
+    <p>THE POD WAITS WHILE THE TERMINAL IS CLOSED.</p>
+    <hr><div style="opacity:.75">KEYS</div>
+    <div class="ms"><span>W · I</span><span>WATER · DRIP</span><span>F · X</span><span>FEED · FLUSH</span><span>R · V · L</span><span>DRAIN · VENT · LIGHT</span><span>B · H</span><span>POLLINATE · HARVEST</span><span>C · D</span><span>CUTTING · DETACH / DIVIDE</span><span>P · K</span><span>PURGE · RECALIBRATE</span><span>1 · 2 · 3</span><span>SCAN · VAULT · ARCHIVE</span><span>T · M</span><span>TIME · MANUAL</span></div></div>`,
+    first?[['OPEN THE VAULT',()=>{boot();setTab('vault')}]]:[['CLOSE',()=>{}]])},
+  restart(){ask('<p class="c-r">RESTART THE TERMINAL?</p><p>ALL SAMPLES, SPECIMENS AND RECORDS WILL BE ERASED. A NEW VAULT WILL BE SEALED.</p>',[['CANCEL',()=>{}],['RESTART',reset]])}};
+
+/* ---------- ui ---------- */
+let tab='scan',selV=null,selArc=null,paused=false;const Q=[];
+const shown=k=>{const o=S.drift&&S.drift.off[k]||0;return k==='temp'?cl(S[k]+o,0,45):cl(S[k]+o,0,100)};
+function ask(html,btns){if(!$('#dlg').hidden){Q.push([html,btns]);return}paused=true;$('#dm').innerHTML=html;$('#db').innerHTML=btns.map((b,i)=>`<button class="sb" data-i="${i}">[ ${b[0]} ]</button>`).join('');$('#dlg').hidden=false;
+  $('#db').onclick=e=>{const i=e.target.closest('button')?.dataset.i;if(i==null)return;$('#dlg').hidden=true;paused=false;btns[i][1]();if($('#dlg').hidden&&Q.length)ask(...Q.shift())};$('#dm').scrollTop=0;$('#db button')?.focus({preventScroll:true})}
+function over(){if(S.pod||S.vault.length)return;const n=S.arch.length,s=S.arch.filter(a=>['SEEDED','PASSED ON','COMPLETED'].includes(a.st)).length;
+  ask(`<div class="c-r">ARCHIVE EXHAUSTED</div><hr><p>${n} SPECIMENS TENDED. ${s} COMPLETED THEIR LIFE.</p><p>THE BAY GOES QUIET. THE LIGHTS STAY ON A LITTLE LONGER.</p>`,[['RESTART',reset]])}
+function reset(){S=fresh();for(const k in WARN)delete WARN[k];save();selV=null;selArc=null;$('#log').innerHTML='';setTab('vault');renderArch();A.manual(true)}
+function setTab(t){if(tab==='vault'&&t!=='vault')S.vault.forEach(s=>{delete s.nw;delete s.deg});tab=t;for(const x of['scan','vault','arch']){$('#v-'+x).hidden=x!==t;$('#t-'+x).classList.toggle('on',x===t)}
+  $('#h1').textContent='BCU-03 // '+{scan:'SPECIMEN SCAN',vault:'SAMPLE VAULT',arch:'SPECIMEN ARCHIVE'}[t];if(t==='vault')renderVault();if(t==='arch')renderArch()}
+const MK=[['water','MOISTURE'],['nut','NUTRIENTS'],['light','LIGHT'],['temp','TEMP']],pct=(k,v)=>k==='temp'?(v-10)/30*100:v;
+$('#mt').innerHTML=MK.map(([k,l])=>`<div class="m" id="m-${k}"><div class="t"><span>${l}</span><b></b></div><div class="bar"><i class="band"></i><i class="fill"></i></div></div>`).join('')+'<div class="note" id="mnote"></div>';
+function stage(p){const g=p.g,t=p.seed.typ||'SEED',G=p.seed.genes;if(g<.06)return t==='SEED'?'GERMINATING':t==='CUTTING'?'ROOTING':'ESTABLISHING';
+  if(G.kind==='foliage')return g<.2?'YOUNG':g<.82?'VEGETATIVE':p.kids.length?'OFFSET READY':p.sen?'SENESCENT':'MATURE';
+  return g<.2?'SEEDLING':g<.72?'VEGETATIVE':g<.82?'BUDDING':g<.9?'FLOWERING':g<1?(p.poll?'SETTING SEED':G.kind==='succ'?'BLOOMING':'AWAITING POLLEN'):(p.poll?'SEED READY':'BLOOM SPENT')}
+function ui(){const cor=S.ev&&S.ev.k==='cor',p=S.pod,hh=Math.floor(S.t%120/120*1440),G=p?p.seed.genes:null,BD=G?bands(G,p.g):null,known=p&&p.prof;
+  $('#h2').textContent=`CYCLE ${pad(cyc())} · ${pad(Math.floor(hh/60),2)}:${pad(hh%60,2)}`;
+  const h3=$('#h3');h3.textContent=S.ev?'ALERT: '+{pow:'POWER',col:'COOLANT',cor:'DATA BUS'}[S.ev.k]+(S.ev.cryo?' · CRYO VAULT':''):'SYSTEMS NOMINAL';h3.className=S.ev?'c-r':'';
+  $('#crt').classList.toggle('dim',!!(S.ev&&S.ev.k==='pow'));$('#crt').classList.toggle('cor',!!cor&&!RM);
+  for(const[k]of MK){const v=shown(k),cal=S.cal&&S.cal.k===k,dr=S.drift&&S.drift.aff.includes(k),sp=k!=='temp',bd=sp?(known?BD[k]:null):B[k],el=$('#m-'+k),band=el.querySelector('.band');
+    el.classList.toggle('flk',!!dr&&!RM);el.querySelector('b').textContent=cal?'CAL...':cor?'▒▒▒':k==='temp'?v.toFixed(1)+'°C':Math.round(v)+'%';
+    band.style.display=bd?'':'none';if(bd){band.style.left=pct(k,bd[0])+'%';band.style.width=(pct(k,Math.min(bd[1],100))-pct(k,bd[0]))+'%'}
+    el.querySelector('.fill').style.width=(cal?0:cor?Math.random()*100:cl(pct(k,v),0,100))+'%';el.classList.toggle('bad',!cal&&!cor&&!!bd&&(sp?!!p:true)&&(v<bd[0]||v>bd[1]))}
+  $('#mnote').textContent=`MEDIUM: REGOLITH BLEND 4 · DRAINAGE ${DRL[S.dr].toUpperCase()}${p&&!known?' · PROFILE PENDING':''}`;
+  let h;if(p){const s=p.seed,ht=hOf(p),rows=[['STAGE',stage(p)],['VITALITY',cor?'▒▒':Math.round(p.hp)+'%'],['HEIGHT',ht>=100?(ht/100).toFixed(2)+' M':ht.toFixed(1)+' CM'],['AGE',(cyc()-p.c)+' CYCLES']];
+    if(p.g<.06)rows.push(['PROGRESS',Math.round(p.g/.06*100)+'%'],['VIABILITY',Math.round(s.via)+'% ±15']);
+    if(known)rows.push(['MOISTURE PREF',mo(G.wat)],['NUTRIENT PREF',nu(G.nutp)],['LIGHT PREF',li(G.lp??65)],['FORM',FORM[G.form]],['PROPAGATION',PROP(G)]);
+    if(FLW(G)&&p.g>=.82)rows.push(['POLLINATED',p.poll?'YES':'NO']);
+    h=`<div class="big">${s.id}</div><div>${s.name.toUpperCase()}</div><div>${s.typ||'SEED'} · GEN ${s.gen}${s.par?' · FROM '+s.par:''}</div><hr>`+rows.map(([a,b])=>`<div class="kv"><span>${a}</span><span>${b}</span></div>`).join('')+`<hr><div>ARCHIVE RECORD</div><div class="rd ${p.g>=.82?'c-p':''}">${red(rec(s),s.rev,num(s.id))}</div>`}
+  else h=`<div class="big">POD 01</div><div>AWAITING SAMPLE</div><hr><div class="kv"><span>VAULT</span><span>${S.vault.length} SAMPLES</span></div><div class="kv"><span>TENDED</span><span>${S.arch.length}</span></div><hr><div>EACH SAMPLE IS UNIQUE. CHOOSE CAREFULLY.</div>`;
+  if($('#rec').innerHTML!==h)$('#rec').innerHTML=h;
+  $('#k-lights .knob').style.setProperty('--r',[-60,-20,20,60][S.lt]+'deg');$('#k-lights small').textContent=LTL[S.lt]+' · L';$('#k-vent .knob').style.setProperty('--r',[-50,0,50][S.vt]+'deg');$('#k-vent small').textContent=VTL[S.vt]+' · V';$('#k-drip .knob').style.setProperty('--r',[-60,-20,20,60][S.drip]+'deg');$('#k-drip small').textContent=DPL[S.drip]+' · I';$('#k-purge').disabled=!p;$('#k-sound').classList.toggle('on',S.sound);$('#k-speed').firstChild.textContent=`Time ×${S.speed}`;
+  $('#k-detach').firstChild.textContent=p&&G.kind==='foliage'&&!p.kids.length?'Divide':'Detach';$('#k-dr .knob').style.setProperty('--r',[-50,0,50][S.dr]+'deg');$('#k-dr small').textContent=DRL[S.dr]+' · R';
+  const flw=G&&FLW(G),cp=!!p&&flw&&p.g>=.82&&!p.poll,ch=!!p&&flw&&p.g>=1,cd=!!p&&(p.kids.length>0||canDiv(p)),cc=canCut(p);
+  for(const[id,on]of[['poll',cp],['harvest',ch],['detach',cd],['cut',cc]]){$('#k-'+id).disabled=!on;$('#k-'+id).classList.toggle('hot',on&&id!=='cut'&&!(id==='detach'&&!p.kids.length))}
+  $('#t-vault').classList.toggle('hot',!p&&S.vault.length>0&&tab!=='vault');
+  if(tab==='vault'&&S.ev&&S.ev.cryo)renderVault()}
+function renderVault(){const V=[...S.vault].sort((a,b)=>num(b.id)-num(a.id)),cor=S.ev&&S.ev.k==='cor',vv=s=>cor?'▒▒':Math.round(s.via)+'%';if(!V.length){$('#vl').innerHTML='<p>VAULT EMPTY.</p>';$('#vd').innerHTML='';return}
+  if(!V.find(s=>s.id===selV))selV=V[0].id;
+  $('#vl').innerHTML=`<div style="margin-bottom:8px">${V.length} SEALED SAMPLE${V.length>1?'S':''}${S.ev&&S.ev.cryo?' <span class="c-r">· CRYO FAULT</span>':''}</div>`+V.map(s=>`<button class="sb ${s.id===selV?'on':''}" data-v="${s.id}"><span class="kv"><span>${s.id}${s.nw?' <span class="tag">NEW</span>':''}${s.deg?` <span class="tag r">−${s.deg}%</span>`:''}</span><span>${s.typ} · ${vv(s)}</span></span><span class="vbar"><i style="width:${s.via}%"></i></span></button>`).join('');
+  const s=V.find(x=>x.id===selV),G=s.genes,kn=!!s.par;
+  $('#vd').innerHTML=`<div class="big">${s.id}</div><div>${kn?s.name.toUpperCase():'SPECIES UNCONFIRMED'}</div><hr>
+    <div class="kv"><span>SAMPLE TYPE</span><span>${s.typ}</span></div><div class="kv"><span>VIABILITY</span><span>${vv(s)} ±15</span></div><div class="kv"><span>LINEAGE</span><span>${!s.par?'ORIGINAL STOCK':s.typ==='SEED'?'F'+s.gen+' FROM '+s.par:'CLONE OF '+s.par}</span></div>
+    ${s.typ!=='SEED'?'<div class="c-r">CLONE TISSUE. VULNERABLE TO CRYO FAULTS.</div>':''}<hr>
+    <div>${kn?`KNOWN: ${FORM[G.form]}, ${KIND[G.kind]}. PREFERS ${mo(G.wat)} MEDIUM, ${nu(G.nutp)} NUTRIENTS, ${li(G.lp??65)} LIGHT. PROPAGATION: ${PROP(G)}. THIRST ${lvl(G.thirst)}, HARDINESS ${lvl(G.hardy)}.`:'PHENOTYPE AND PROFILE UNKNOWN UNTIL GROWN. READ THE RECORD FOR CLUES.'}</div><hr>
+    <div>ARCHIVE RECORD</div><div class="rd">${red(rec(s),s.rev,num(s.id))}</div>
+    <button class="sb go" id="plant" ${S.pod?'disabled':''}>[ ${S.pod?'POD OCCUPIED':'COMMIT TO POD 01'} ]</button>`}
+const EPI={PURGED:'ITS TIME IN THE POD ENDED HERE.',COMPLETED:'IT FLOWERED ONCE, THEN RESTED.',SEEDED:'IT FLOWERED, AND LEFT SEED BEHIND.','PASSED ON':'IT LEFT ITS YOUNG BEHIND, THEN RESTED.',LOST:'IT DID NOT REACH ITS FULL LIFE.','NON-VIABLE':'IT NEVER WOKE.'};
+const stc=st=>st==='PURGED'?'':['SEEDED','PASSED ON','COMPLETED'].includes(st)?'c-g':'c-r';
+function renderArch(){const R=S.arch,al=$('#al'),ad=$('#ad');
+  if(!R.length){al.innerHTML='<p>NO SPECIMENS RECORDED YET.</p><p style="opacity:.7">EVERY PLANT YOU TEND IS LOGGED HERE, WITH ITS LAST SCAN AND ITS STORY.</p>';ad.hidden=true;return}
+  ad.hidden=false;if(!R.includes(selArc))selArc=R[0];const a=selArc,s=a.seed,un=a.st==='NON-VIABLE'&&!s.par;
+  al.innerHTML=`<div style="margin-bottom:8px">${R.length} SPECIMEN${R.length>1?'S':''} TENDED</div>`+R.map((x,i)=>`<button class="sb ${x===a?'on':''}" data-i="${i}"><span class="kv"><span>${x.id}</span><span class="${x===a?'':stc(x.st)}">${x.st}</span></span><span class="kv" style="opacity:.75"><span>${x.st==='NON-VIABLE'&&!x.seed.par?'UNCONFIRMED':x.name.toUpperCase()}</span><span>GEN ${x.gen}</span></span></button>`).join('');
+  $('#adh').innerHTML=`<div class="big">${a.id}</div><div>${un?'SPECIES UNCONFIRMED':a.name.toUpperCase()}</div><div class="kv"><span>${s.typ||'SEED'} · GEN ${a.gen}${s.par?' · FROM '+s.par:''}</span><span class="${stc(a.st)}">${a.st}</span></div>`;
+  const ht=a.h||0;$('#ads').innerHTML=[['TENDED',`CYCLE ${pad(a.c0)} TO ${pad(a.c)}`],['FINAL HEIGHT',ht>=100?(ht/100).toFixed(2)+' M':ht.toFixed(1)+' CM'],['SEEDS RETURNED',a.y],['CLONES TAKEN',a.cn||0]].map(([k,v])=>`<div class="kv"><span>${k}</span><span>${v}</span></div>`).join('')+
+    `<hr><div>ARCHIVE RECORD</div><div class="rd ${a.g>=.82?'c-p':''}">${red(rec(s),s.rev,num(s.id))}</div><p class="${a.st==='PURGED'?'':stc(a.st)==='c-g'?'c-p':'c-r'}">${EPI[a.st]}</p>`+
+    `<hr><div style="margin-bottom:4px">LIFE LOG</div>`+a.ms.map(m=>`<div class="ms"><span>CYCLE ${pad(m.c)}</span><span>${m.x}</span></div>`).join('')}
+$('#al').onclick=e=>{const b=e.target.closest('[data-i]');if(b){selArc=S.arch[+b.dataset.i];renderArch()}};
+$('#vl').onclick=e=>{const b=e.target.closest('[data-v]');if(b){selV=b.dataset.v;renderVault()}};
+$('#vd').onclick=e=>{if(e.target.closest('#plant')&&!S.pod){const s=S.vault.find(x=>x.id===selV),t=s.typ;
+  ask(`<p>COMMIT <span class="c-y">${s.id}</span> (${t}) TO POD 01?</p><p>THE SAMPLE LEAVES THE VAULT. THIS CANNOT BE UNDONE.</p>`,[['CANCEL',()=>{}],['COMMIT',()=>{
+    S.vault=S.vault.filter(x=>x!==s);delete s.nw;delete s.deg;S.pod={seed:s,g:0,hp:100,cs:0,cn:0,poll:false,c:cyc(),kids:[],nOff:0,nCut:0,made:[],prof:false,ms:[{c:cyc(),x:'COMMITTED TO POD 01 FROM THE VAULT.'}]};for(const k in WARN)delete WARN[k];
+    log(`${s.id} COMMITTED TO POD 01. ${t==='SEED'?'GERMINATION':t==='CUTTING'?'ROOTING':'ESTABLISHMENT'} IN PROGRESS.`,'y');beep(760,.15);save();setTab('scan')}]])}};
+document.querySelector('.keys').onclick=e=>{const b=e.target.closest('button');if(!b||paused)return;if(b.dataset.t)setTab(b.dataset.t);else{A[b.dataset.a]();save()}ui()};
+const KM={w:'water',f:'feed',x:'flush',p:'purge',l:'lights',v:'vent',i:'drip',k:'cal',r:'drain',b:'poll',h:'harvest',d:'detach',c:'cut',t:'speed',s:'sound',m:'manual'};
+addEventListener('keydown',e=>{if(paused||e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key.toLowerCase();if(KM[k]){A[KM[k]]();save();ui()}else if('123'.includes(k)&&k.length===1)setTab(['scan','vault','arch'][+k-1])});
+function boot(){S.log=[];['BCU-03 SEED ARCHIVE TERMINAL. COLD START.','CRYO VAULT INTEGRITY: NOMINAL. 6 SAMPLES SEALED.','NO SURVIVING SPECIMENS IN BAY.','SELECT A SAMPLE AND COMMIT IT TO POD 01.'].forEach((x,i)=>setTimeout(()=>log(x,i===2?'y':'a'),i*900))}
+if(isNew){setTab('vault');A.manual(true)}else{renderLog();log('TERMINAL RESUMED. POD HELD IN STASIS WHILE OFFLINE.','g');setTab(S.pod?'scan':'vault')}
+renderArch();ui();
+setInterval(()=>{if(!paused){let d=.25*S.speed;while(d>0){const s=Math.min(d,1);step(s);d-=s}}ui()},250);
+setInterval(save,4000);
+$('#log').onscroll=()=>{if(atEnd($('#log')))$('#latest').hidden=true};
+$('#latest').onclick=()=>{const el=$('#log');el.scrollTop=el.scrollHeight;$('#latest').hidden=true};
+(function frame(now){draw(MAIN,S.pod,now,true);if(tab==='arch'&&selArc&&selArc.seed)draw(ARC,selArc,now,false);typeLog(now);requestAnimationFrame(frame)})(performance.now());
+}
+
+
+
+
+</script>
+</body>
+</html>
